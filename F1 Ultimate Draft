@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F1 Draft Roulette (1950–2026)</title>
+  <style>
+    :root {
+      --bg: #090b12;
+      --panel: #131826;
+      --border: #2a344c;
+      --red: #e10600;
+      --gold: #f5c542;
+      --green: #16a34a;
+      --cyan: #38bdf8;
+      --bronze: #b45309;
+      --silver: #94a3b8;
+      --icon-purple: #9333ea;
+    }
+    * { box-sizing: border-box; touch-action: manipulation; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(225, 6, 0, 0.28), transparent 45%),
+        linear-gradient(180deg, #121726 0%, var(--bg) 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    .app {
+      width: 100%;
+      max-width: 580px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .title { font-size: 1.08rem; font-weight: 900; letter-spacing: 0.3px; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(245, 197, 66, 0.14);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+    .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .nav-tab {
+      background: #0d1220;
+      color: #cbd5e1;
+      border: 1px solid #2b3754;
+      border-radius: 12px;
+      padding: 9px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #7e22ce, #e10600);
+      color: #fff;
+      border-color: transparent;
+    }
+    .rarity-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-align: center;
+    }
+    .r-badge { padding: 5px 4px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); }
+    .r-bronze { background: rgba(180, 83, 9, 0.25); color: #fed7aa; border-color: var(--bronze); }
+    .r-silver { background: rgba(148, 163, 184, 0.22); color: #f1f5f9; border-color: var(--silver); }
+    .r-gold   { background: rgba(245, 197, 66, 0.2); color: #fef08a; border-color: var(--gold); }
+    .r-icon   { background: linear-gradient(135deg, rgba(147, 51, 234, 0.45), rgba(236, 72, 153, 0.35)); color: #f5d0fe; border-color: #c084fc; }
+
+    .roulette-box {
+      background: #0b0f1b;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .wheel-label { font-size: 0.68rem; text-transform: uppercase; color: #94a3b8; font-weight: 800; }
+    .wheel-val { font-size: 1.42rem; font-weight: 900; color: #fff; margin-top: 2px; }
+    .wheel-val.gold { color: var(--gold); }
+    .phase-badge {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      background: #1e293b;
+      color: #e2e8f0;
+      text-align: center;
+      min-width: 112px;
+    }
+    .phase-badge.s1 { background: #7e22ce; color: #fff; }
+    .phase-badge.s2 { background: var(--red); color: #fff; }
+
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    .slot {
+      background: #0e1424;
+      border: 2px solid #2b3754;
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 126px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .slot:hover { transform: translateY(-2px); }
+    .slot.rar-bronze { border-color: var(--bronze); }
+    .slot.rar-silver { border-color: var(--silver); }
+    .slot.rar-gold   { border-color: var(--gold); }
+    .slot.rar-icon   {
+      border-color: #c084fc;
+      background: radial-gradient(circle at 80% 15%, rgba(147, 51, 234, 0.35), #0e1424 68%);
+      box-shadow: 0 0 18px rgba(147, 51, 234, 0.35);
+    }
+    .slot.locked { outline: 2px solid var(--green); outline-offset: -2px; }
+    .slot-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .slot-role { font-size: 0.66rem; font-weight: 900; color: #93c5fd; text-transform: uppercase; }
+    .lock-tag {
+      font-size: 0.6rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    .slot.locked .lock-tag { background: var(--green); color: #fff; }
+    .slot-name { font-size: 0.88rem; font-weight: 900; margin-top: 6px; line-height: 1.2; }
+    .slot-sub { font-size: 0.68rem; color: #cbd5e1; margin-top: 4px; }
+    .slot-foot { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: 8px; }
+    .slot-ovr {
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+    }
+    .rar-pill { font-size: 0.58rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; }
+    .rar-pill.bronze { background: var(--bronze); color: #fff; }
+    .rar-pill.silver { background: var(--silver); color: #0f172a; }
+    .rar-pill.gold   { background: var(--gold); color: #0f172a; }
+    .rar-pill.icon   { background: linear-gradient(135deg, #9333ea, #ec4899); color: #fff; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 8px;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-weight: 900;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-spin { background: linear-gradient(135deg, #f5c542, #d97706); color: #111; }
+    .btn-race { background: linear-gradient(135deg, #e10600, #991b1b); color: #fff; }
+    .btn-clear { background: #1e293b; color: #e2e8f0; border: 1px solid #3b4968; }
+    .status {
+      background: #0b0f1b;
+      border: 1px solid #26314a;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fde68a;
+      text-align: center;
+    }
+
+    .collection-view { display: none; flex-direction: column; gap: 10px; }
+    .collection-view.active { display: flex; }
+    .draft-view.hidden { display: none; }
+    .col-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #0b0f1b;
+      border: 1px solid #26314a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .filter-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .filter-btn {
+      background: #0e1424;
+      color: #cbd5e1;
+      border: 1px solid #2b3754;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 0.7rem;
+      font-weight: 900;
+    }
+    .filter-btn.active { background: #7e22ce; color: #fff; border-color: #c084fc; }
+    .col-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 410px; overflow-y: auto; }
+    .col-card {
+      background: #0e1424;
+      border: 1.5px solid #2b3754;
+      border-radius: 12px;
+      padding: 9px;
+      opacity: 0.42;
+    }
+    .col-card.owned { opacity: 1; }
+    .col-card.owned.icon { border-color: #c084fc; box-shadow: 0 0 12px rgba(147, 51, 234, 0.25); }
+    .col-card.owned.gold { border-color: var(--gold); }
+    .col-card.owned.silver { border-color: var(--silver); }
+    .col-card.owned.bronze { border-color: var(--bronze); }
+    .col-name { font-size: 0.84rem; font-weight: 900; }
+    .col-meta { font-size: 0.68rem; color: #cbd5e1; margin-top: 3px; }
+    .btn-wipe { background: #3f1d24; color: #fecdd3; border: 1px solid #be123c; padding: 6px 10px; font-size: 0.72rem; }
+
+    .standings {
+      display: none;
+      background: #0b0f1b;
+      border: 1px solid #2c3854;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .standings.show { display: block; }
+    .standings-head { text-align: center; font-weight: 900; color: var(--gold); margin-bottom: 8px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.76rem; }
+    .col { background: #121829; border-radius: 10px; padding: 8px; max-height: 220px; overflow-y: auto; }
+    .col h3 { margin: 0 0 6px; font-size: 0.72rem; color: var(--cyan); text-transform: uppercase; }
+    ol { margin: 0; padding-left: 18px; line-height: 1.45; }
+    li.me { color: var(--gold); font-weight: 900; }
+
+    .podium-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 18, 0.92);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .podium-backdrop.open { display: flex; }
+    .podium-card {
+      width: 100%;
+      max-width: 400px;
+      background: #121829;
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+    }
+    .podium-stage {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 8px;
+      align-items: end;
+      height: 165px;
+      margin-top: 12px;
+    }
+    .step { border-radius: 12px 12px 6px 6px; padding: 10px 6px; font-weight: 900; }
+    .s1 { height: 100%; background: linear-gradient(180deg, #facc15, #a16207); color: #111; }
+    .s2 { height: 78%; background: linear-gradient(180deg, #e2e8f0, #64748b); color: #111; }
+    .s3 { height: 64%; background: linear-gradient(180deg, #fb923c, #9a3412); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">🏎️ F1 Draft Roulette (1950–2026)</div>
+      <div class="header-right">
+        <div class="pill" id="colPill">Collection: 0/0</div>
+        <div class="pill" id="creditsPill">0 CR</div>
+      </div>
+    </div>
+
+    <div class="rarity-bar">
+      <div class="r-badge r-bronze">Bronze 1–70</div>
+      <div class="r-badge r-silver">Silver 70–80</div>
+      <div class="r-badge r-gold">Gold 80–90</div>
+      <div class="r-badge r-icon">★ Icon &gt;90</div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tabDraft" type="button">🎡 Draft & Season</button>
+      <button class="nav-tab" id="tabCollection" type="button">🃏 Card Collection</button>
+    </div>
+
+    <div class="draft-view" id="draftView" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="roulette-box">
+        <div>
+          <div class="wheel-label">Season (3s)</div>
+          <div class="wheel-val gold" id="wheelYear">2004</div>
+        </div>
+        <div>
+          <div class="wheel-label">Constructor (2s)</div>
+          <div class="wheel-val" id="wheelTeam">Ferrari</div>
+        </div>
+        <div class="phase-badge" id="phaseBadge">READY</div>
+      </div>
+
+      <div class="draft-grid" id="draftGrid"></div>
+
+      <div class="actions">
+        <button class="btn-spin" id="spinBtn" type="button">🎡 Spin Draft (3s+2s)</button>
+        <button class="btn-race" id="raceBtn" type="button">🏁 Start Season</button>
+        <button class="btn-clear" id="unlockBtn" type="button">🔓 Unlock All</button>
+      </div>
+
+      <div class="status" id="statusBar">Lock slots you want to keep, then re-spin the wheel. Progress is auto-saved.</div>
+
+      <div class="standings" id="standingsBox">
+        <div class="standings-head" id="standingsTitle"></div>
+        <div class="cols">
+          <div class="col">
+            <h3>Constructors (Random Field)</h3>
+            <ol id="teamList"></ol>
+          </div>
+          <div class="col">
+            <h3>Drivers (Random Field)</h3>
+            <ol id="driverList"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collection-view" id="collectionView">
+      <div class="col-top">
+        <span id="colSummary">0 / 0 cards unlocked</span>
+        <button class="btn-wipe" id="wipeSaveBtn" type="button">🗑️ Reset Save</button>
+      </div>
+      <div class="filter-row" id="colFilters">
+        <button class="filter-btn active" data-filter="all" type="button">All</button>
+        <button class="filter-btn" data-filter="icon" type="button">★ Icon</button>
+        <button class="filter-btn" data-filter="gold" type="button">Gold</button>
+        <button class="filter-btn" data-filter="silver" type="button">Silver</button>
+        <button class="filter-btn" data-filter="bronze" type="button">Bronze</button>
+      </div>
+      <div class="col-grid" id="colGrid"></div>
+    </div>
+  </div>
+
+  <div class="podium-backdrop" id="podiumBackdrop">
+    <div class="podium-card">
+      <div style="font-size:1.1rem;font-weight:900;color:var(--gold);">🏆 CHAMPIONSHIP PODIUM</div>
+      <div id="podiumTimer" style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">4.0s</div>
+      <div class="podium-stage" id="podiumStage"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = "f1_draft_1950_2026_save_v1";
+
+    const ICON_CARDS = [
+      { id: "senna_1988", name: "Ayrton Senna (1988)", role: "d1", team: "McLaren", year: 1988, ovr: 100, tag: "MYTHIC ICON" },
+      { id: "schumacher_2004", name: "Michael Schumacher (2004)", role: "d1", team: "Ferrari", year: 2004, ovr: 99, tag: "ICON" },
+      { id: "fangio_1957", name: "Juan Manuel Fangio (1957)", role: "d1", team: "Maserati", year: 1957, ovr: 98, tag: "ICON" },
+      { id: "clark_1965", name: "Jim Clark (1965)", role: "d2", team: "Lotus", year: 1965, ovr: 97, tag: "ICON" },
+      { id: "prost_1993", name: "Alain Prost (1993)", role: "d2", team: "Williams", year: 1993, ovr: 96, tag: "ICON" },
+      { id: "lauda_1977", name: "Niki Lauda (1977)", role: "d2", team: "Ferrari", year: 1977, ovr: 95, tag: "ICON" },
+      { id: "hamilton_2020", name: "Lewis Hamilton (2020)", role: "d1", team: "Mercedes", year: 2020, ovr: 97, tag: "ICON" },
+      { id: "mp44_1988", name: "McLaren MP4/4 (1988)", role: "livery", team: "McLaren", year: 1988, ovr: 99, tag: "ICON CAR" },
+      { id: "f2004_2004", name: "Ferrari F2004 (2004)", role: "livery", team: "Ferrari", year: 2004, ovr: 98, tag: "ICON CAR" },
+      { id: "enzo_staff", name: "Enzo Ferrari", role: "principal", team: "Ferrari", year: 1975, ovr: 96, tag: "ICON STAFF" },
+      { id: "brawn_staff", name: "Ross Brawn", role: "principal", team: "Brawn GP", year: 2009, ovr: 94, tag: "ICON STAFF" },
+      { id: "honda_v10", name: "Honda RA100E / V10", role: "engine", team: "McLaren", year: 1990, ovr: 95, tag: "ICON PU" }
+    ];
+
+    const ERAS = [
+      { min: 1950, max: 1959, teams: ["Alfa Romeo", "Ferrari", "Maserati", "Mercedes-Benz", "Vanwall", "Cooper", "BRM"] },
+      { min: 1960, max: 1969, teams: ["Lotus", "Ferrari", "BRM", "Brabham", "Cooper", "Matra", "McLaren", "Honda"] },
+      { min: 1970, max: 1979, teams: ["Ferrari", "Lotus", "Tyrrell", "McLaren", "Brabham", "Williams", "Ligier", "Renault"] },
+      { min: 1980, max: 1989, teams: ["Williams", "McLaren", "Ferrari", "Brabham", "Renault", "Benetton", "Lotus"] },
+      { min: 1990, max: 1999, teams: ["McLaren", "Williams", "Benetton", "Ferrari", "Jordan", "Sauber", "Stewart"] },
+      { min: 2000, max: 2009, teams: ["Ferrari", "Renault", "McLaren", "Williams", "Brawn GP", "Red Bull", "BMW Sauber"] },
+      { min: 2010, max: 2019, teams: ["Red Bull Racing", "Mercedes", "Ferrari", "McLaren", "Lotus F1", "Force India", "Williams"] },
+      { min: 2020, max: 2026, teams: ["Mercedes", "Red Bull Racing", "Ferrari", "McLaren", "Aston Martin", "Alpine", "Williams", "Audi F1", "Cadillac F1"] }
+    ];
+
+    const ENGINE_POOL = ["V10 Era", "V12 Atmos", "Turbo Hybrid", "Cosworth DFV", "Honda Turbo", "V8 Works", "TAG-Porsche", "BMW M12"];
+    const PRINCIPAL_POOL = ["Enzo Ferrari", "Jean Todt", "Ron Dennis", "Frank Williams", "Colin Chapman", "Ross Brawn", "Adrian Newey", "Toto Wolff", "Andrea Stella"];
+    const PIT_POOL = ["1.8s Crew", "Refuel Era", "Precision Jacks", "Classic Wheelguns", "Heritage Pit Wall"];
+    const FIRST_NAMES = ["Mateo", "Lukas", "Kenji", "Soren", "Henrik", "Dario", "Tomas", "Nolan", "Cedric", "Rohan", "Bram", "Kieran", "Yuki", "Enzo", "Mika", "Callum"];
+    const LAST_NAMES = ["Vance", "Kovacs", "Lindholm", "Sato", "Moretti", "Alvarez", "Berger", "Novak", "Kerr", "Reyes", "Bauer", "Tavares", "Dalton", "Halvorsen", "Mercer", "Pinto"];
+
+    const SLOTS = [
+      { key: "d1", label: "Driver 1" },
+      { key: "d2", label: "Driver 2" },
+      { key: "engine", label: "Engine" },
+      { key: "principal", label: "Team Principal" },
+      { key: "pitstop", label: "Pit Stop" },
+      { key: "livery", label: "Livery" }
+    ];
+
+    const state = {
+      year: 2004,
+      team: "Ferrari",
+      spinning: false,
+      credits: 0,
+      colFilter: "all",
+      unlockedIds: new Set(),
+      customCards: {},
+      locked: { d1: false, d2: false, engine: false, principal: false, pitstop: false, livery: false },
+      draft: {}
+    };
+
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const teamsForYear = (year) => (ERAS.find(e => year >= e.min && year <= e.max) || ERAS[0]).teams;
+
+    // 1-70 Bronze, 70-80 Silver, 80-90 Gold, >90 Super Rare Icon (Purple)
+    function getRarity(ovr) {
+      if (ovr > 90) return { key: "icon", label: "★ ICON" };
+      if (ovr > 80) return { key: "gold", label: "GOLD" };
+      if (ovr > 70) return { key: "silver", label: "SILVER" };
+      return { key: "bronze", label: "BRONZE" };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          year: state.year,
+          team: state.team,
+          credits: state.credits,
+          unlockedIds: [...state.unlockedIds],
+          customCards: state.customCards,
+          locked: state.locked,
+          draft: state.draft
+        }));
+      } catch {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        state.year = data.year || 2004;
+        state.team = data.team || "Ferrari";
+        state.credits = data.credits || 0;
+        state.unlockedIds = new Set(data.unlockedIds || []);
+        state.customCards = data.customCards || {};
+        state.locked = { ...state.locked, ...(data.locked || {}) };
+        state.draft = data.draft || {};
+        return Object.keys(state.draft).length > 0;
+      } catch {
+        return false;
+      }
+    }
+
+    function registerCardInCollection(card) {
+      state.unlockedIds.add(card.id);
+      state.customCards[card.id] = card;
+      saveProgress();
+    }
+
+    function buildDraftFor(year, team) {
+      const rollSlot = (role, fallbackName, fallbackSub, pool) => {
+        const matchingIcons = ICON_CARDS.filter(c => c.role === role);
+        const iconChance = (year === 1988 && team === "McLaren") || (year === 2004 && team === "Ferrari") ? 0.34 : 0.16;
+        if (matchingIcons.length && Math.random() < iconChance) {
+          const chosen = pick(matchingIcons);
+          return { id: chosen.id, name: chosen.name, sub: `${chosen.year} · ${chosen.team}`, ovr: chosen.ovr, isIcon: true };
+        }
+        const ovr = rand(58, 90);
+        const slug = `${role}_${year}_${team}_${fallbackName}`.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        return { id: slug, name: fallbackName, sub: fallbackSub, ovr, isIcon: ovr > 90 };
+      };
+
+      const d1Name = `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+      let d2Name = `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+      if (d2Name === d1Name) d2Name = `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+
+      return {
+        d1: rollSlot("d1", d1Name, `${year} Draft`, FIRST_NAMES),
+        d2: rollSlot("d2", d2Name, `${year} Draft`, FIRST_NAMES),
+        engine: rollSlot("engine", `${team} ${pick(ENGINE_POOL)}`, `${year} Spec`, ENGINE_POOL),
+        principal: rollSlot("principal", pick(PRINCIPAL_POOL), `Pit Wall ${year}`, PRINCIPAL_POOL),
+        pitstop: rollSlot("pitstop", `${team} ${pick(PIT_POOL)}`, "Service Crew", PIT_POOL),
+        livery: rollSlot("livery", `${year} ${team}`, "Chassis & Paint", ERAS)
+      };
+    }
+
+    function renderCollection() {
+      const catalog = [
+        ...ICON_CARDS,
+        ...Object.values(state.customCards).filter(c => !ICON_CARDS.some(ic => ic.id === c.id))
+      ];
+      const ownedCount = catalog.filter(c => state.unlockedIds.has(c.id)).length;
+      document.getElementById("colPill").textContent = `Collection: ${ownedCount}/${catalog.length}`;
+      document.getElementById("colSummary").textContent = `${ownedCount} / ${catalog.length} cards collected`;
+
+      const filtered = catalog.filter(c => {
+        if (state.colFilter === "all") return true;
+        return getRarity(c.ovr).key === state.colFilter;
+      });
+
+      document.getElementById("colGrid").innerHTML = filtered.map(c => {
+        const owned = state.unlockedIds.has(c.id);
+        const rar = getRarity(c.ovr);
+        return `
+          <div class="col-card ${owned ? "owned" : ""} ${rar.key}">
+            <div class="col-name">${c.name}</div>
+            <div class="col-meta">${rar.label} · ${c.ovr} OVR · ${owned ? "UNLOCKED" : "LOCKED"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDraft() {
+      document.getElementById("creditsPill").textContent = `${state.credits} CR`;
+      document.getElementById("wheelYear").textContent = state.year;
+      document.getElementById("wheelTeam").textContent = state.team;
+
+      const grid = document.getElementById("draftGrid");
+      grid.innerHTML = SLOTS.map(s => {
+        const item = state.draft[s.key];
+        const isLocked = state.locked[s.key];
+        const rar = item ? getRarity(item.ovr) : { key: "bronze", label: "--" };
+        return `
+          <div class="slot rar-${rar.key} ${isLocked ? "locked" : ""}" data-key="${s.key}">
+            <div class="slot-top">
+              <span class="slot-role">${s.label}</span>
+              <span class="lock-tag">${isLocked ? "LOCKED" : "FREE"}</span>
+            </div>
+            <div class="slot-name">${item ? item.name : "—"}</div>
+            <div class="slot-sub">${item ? item.sub : ""}</div>
+            <div class="slot-foot">
+              <span class="slot-ovr">${item ? `${item.ovr} OVR` : "--"}</span>
+              <span class="rar-pill ${rar.key}">${rar.label}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".slot").forEach(el => {
+        el.addEventListener("click", () => {
+          if (state.spinning) return;
+          const k = el.dataset.key;
+          if (!state.draft[k]) return;
+          state.locked[k] = !state.locked[k];
+          saveProgress();
+          renderDraft();
+        });
+      });
+
+      renderCollection();
+    }
+
+    function spinPhase(durationMs, onTick) {
+      return new Promise(resolve => {
+        const start = performance.now();
+        const iv = setInterval(() => {
+          onTick();
+          if (performance.now() - start >= durationMs) {
+            clearInterval(iv);
+            resolve();
+          }
+        }, 75);
+      });
+    }
+
+    async function spinDraftWheel() {
+      if (state.spinning) return;
+      state.spinning = true;
+      document.getElementById("spinBtn").disabled = true;
+      document.getElementById("raceBtn").disabled = true;
+
+      const badge = document.getElementById("phaseBadge");
+      const status = document.getElementById("statusBar");
+
+      badge.className = "phase-badge s1";
+      badge.textContent = "SEASON 3s";
+      status.textContent = "Spinning season (1950–2026) for 3 seconds...";
+
+      let chosenYear = state.year;
+      await spinPhase(3000, () => {
+        chosenYear = rand(1950, 2026);
+        document.getElementById("wheelYear").textContent = chosenYear;
+      });
+      state.year = chosenYear;
+
+      badge.className = "phase-badge s2";
+      badge.textContent = "TEAM 2s";
+      status.textContent = `Season ${chosenYear} locked — spinning constructor for 2 seconds...`;
+
+      const pool = teamsForYear(chosenYear);
+      let chosenTeam = pick(pool);
+      await spinPhase(2000, () => {
+        chosenTeam = pick(pool);
+        document.getElementById("wheelTeam").textContent = chosenTeam;
+      });
+      state.team = chosenTeam;
+
+      const fresh = buildDraftFor(chosenYear, chosenTeam);
+      const pulledIcons = [];
+      SLOTS.forEach(s => {
+        if (!state.locked[s.key]) {
+          state.draft[s.key] = fresh[s.key];
+        }
+        const card = state.draft[s.key];
+        if (card) {
+          registerCardInCollection({ ...card, role: s.key });
+          if (card.ovr > 90) pulledIcons.push(card.name);
+        }
+      });
+
+      saveProgress();
+      badge.className = "phase-badge";
+      badge.textContent = "DRAFT READY";
+      status.textContent = pulledIcons.length
+        ? `★ SUPER RARE ICON PULLED: ${pulledIcons.join(", ")}!`
+        : `Pulled ${chosenYear} · ${chosenTeam}. Lock slots or spin again.`;
+      state.spinning = false;
+      document.getElementById("spinBtn").disabled = false;
+      document.getElementById("raceBtn").disabled = false;
+      renderDraft();
+    }
+
+    function showPodium4s(teamTable) {
+      return new Promise(resolve => {
+        const backdrop = document.getElementById("podiumBackdrop");
+        const stage = document.getElementById("podiumStage");
+        const timerEl = document.getElementById("podiumTimer");
+        const order = [teamTable[1], teamTable[0], teamTable[2]].filter(Boolean);
+        const cls = ["s2", "s1", "s3"];
+        const labels = ["P2", "P1", "P3"];
+        stage.innerHTML = order.map((t, i) => `
+          <div class="step ${cls[i]}">
+            <div>${labels[i]}</div>
+            <div style="font-size:0.85rem;margin-top:4px;">${t.name}</div>
+            <div style="font-size:0.72rem;margin-top:2px;">${t.pts} pts</div>
+          </div>
+        `).join("");
+        backdrop.classList.add("open");
+        const t0 = performance.now();
+        function frame(now) {
+          const rem = Math.max(0, 4 - (now - t0) / 1000);
+          timerEl.textContent = `${rem.toFixed(1)}s`;
+          if (rem <= 0) {
+            backdrop.classList.remove("open");
+            resolve();
+          } else {
+            requestAnimationFrame(frame);
+          }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    async function startSeason() {
+      if (state.spinning) return;
+      if (!SLOTS.every(s => state.draft[s.key])) {
+        await spinDraftWheel();
+      }
+      state.spinning = true;
+      document.getElementById("spinBtn").disabled = true;
+      document.getElementById("raceBtn").disabled = true;
+      document.getElementById("statusBar").textContent = "Simulating 5-race championship against random drivers...";
+
+      const myAvg = Math.round(SLOTS.reduce((acc, s) => acc + state.draft[s.key].ovr, 0) / SLOTS.length);
+      const myTeamName = `${state.draft.livery.name} (Draft)`;
+
+      const rivals = Array.from({ length: 9 }, (_, i) => ({
+        name: `Random Team ${i + 1}`,
+        ovr: rand(66, 94),
+        pts: 0,
+        isMe: false
+      }));
+      const myTeam = { name: myTeamName, ovr: myAvg, pts: 0, isMe: true };
+      const allTeams = [myTeam, ...rivals];
+
+      const randomDrivers = Array.from({ length: 20 }, (_, i) => ({
+        name: `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`,
+        team: allTeams[i % allTeams.length].name,
+        ovr: rand(64, 95),
+        pts: 0,
+        isMe: false
+      }));
+      const myDrivers = [
+        { name: state.draft.d1.name, team: myTeamName, ovr: state.draft.d1.ovr, pts: 0, isMe: true },
+        { name: state.draft.d2.name, team: myTeamName, ovr: state.draft.d2.ovr, pts: 0, isMe: true }
+      ];
+      const allDrivers = [...myDrivers, ...randomDrivers];
+
+      const racePts = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+      for (let gp = 0; gp < 5; gp++) {
+        const order = [...allDrivers].sort((a, b) => (b.ovr + rand(-14, 14)) - (a.ovr + rand(-14, 14)));
+        order.forEach((d, idx) => {
+          const p = racePts[idx] || 0;
+          d.pts += p;
+          const t = allTeams.find(x => x.name === d.team);
+          if (t) t.pts += p;
+        });
+      }
+
+      allTeams.sort((a, b) => b.pts - a.pts);
+      allDrivers.sort((a, b) => b.pts - a.pts);
+
+      await showPodium4s(allTeams);
+
+      const teamRank = allTeams.findIndex(t => t.isMe) + 1;
+      const bestDriverRank = allDrivers.findIndex(d => d.isMe) + 1;
+      const reward = (teamRank === 1 ? 150 : teamRank <= 3 ? 75 : 30) + (bestDriverRank === 1 ? 100 : bestDriverRank <= 3 ? 50 : 20);
+      state.credits += reward;
+      saveProgress();
+
+      document.getElementById("standingsTitle").textContent = `Team #${teamRank} (${myTeam.pts} pts) · Best Driver #${bestDriverRank} · +${reward} CR`;
+      document.getElementById("teamList").innerHTML = allTeams.map(t => `<li class="${t.isMe ? "me" : ""}">${t.name} — ${t.pts} pts</li>`).join("");
+      document.getElementById("driverList").innerHTML = allDrivers.map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} (${d.pts})</li>`).join("");
+      document.getElementById("standingsBox").classList.add("show");
+      document.getElementById("statusBar").textContent = `Season complete! +${reward} CR saved.`;
+
+      state.spinning = false;
+      document.getElementById("spinBtn").disabled = false;
+      document.getElementById("raceBtn").disabled = false;
+      renderDraft();
+    }
+
+    document.getElementById("tabDraft").addEventListener("click", () => {
+      document.getElementById("tabDraft").classList.add("active");
+      document.getElementById("tabCollection").classList.remove("active");
+      document.getElementById("draftView").classList.remove("hidden");
+      document.getElementById("collectionView").classList.remove("active");
+    });
+
+    document.getElementById("tabCollection").addEventListener("click", () => {
+      document.getElementById("tabCollection").classList.add("active");
+      document.getElementById("tabDraft").classList.remove("active");
+      document.getElementById("draftView").classList.add("hidden");
+      document.getElementById("collectionView").classList.add("active");
+      renderCollection();
+    });
+
+    document.querySelectorAll("#colFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#colFilters .filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.colFilter = btn.dataset.filter;
+        renderCollection();
+      });
+    });
+
+    document.getElementById("wipeSaveBtn").addEventListener("click", () => {
+      localStorage.removeItem(SAVE_KEY);
+      state.credits = 0;
+      state.unlockedIds.clear();
+      state.customCards = {};
+      state.locked = { d1: false, d2: false, engine: false, principal: false, pitstop: false, livery: false };
+      state.draft = buildDraftFor(2004, "Ferrari");
+      renderDraft();
+      document.getElementById("statusBar").textContent = "Saved collection reset.";
+    });
+
+    document.getElementById("spinBtn").addEventListener("click", spinDraftWheel);
+    document.getElementById("raceBtn").addEventListener("click", startSeason);
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      SLOTS.forEach(s => { state.locked[s.key] = false; });
+      saveProgress();
+      renderDraft();
+    });
+
+    if (!loadProgress()) {
+      state.draft = buildDraftFor(state.year, state.team);
+      saveProgress();
+    }
+    renderDraft();
+  </script>
+</body>
+</html>
