@@ -1,762 +1,1606 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>F1 2026 Ultimate Draft</title>
+  <title>Building the Best F1 Team — 2026</title>
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e10600'/%3E%3Cstop offset='0.55' stop-color='%236d28d9'/%3E%3Cstop offset='1' stop-color='%230b0c10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M10 42 L26 20 L54 20 L48 27 L30 27 L20 42 Z' fill='%23fff'/%3E%3Cpath d='M32 34 L53 22 L49 34 Z' fill='%23e10600'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #17090d;
-      --line: #2b3855;
-      --gold: #f5b82e;
-      --red: #e11d1d;
+      --bg: #0b0c10;
+      --red: #e10600;
+      --blue: #2563eb;
+      --gold: #f5c542;
       --green: #16a34a;
-      --bronze: #b45309;
-      --silver: #94a3b8;
-      --purple: #a855f7;
+      --card-bg: #ffffff;
+      --text-dark: #0f172a;
     }
     * { box-sizing: border-box; touch-action: manipulation; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at 50% 0%, #4b1019 0%, #16090e 55%, #090b12 100%);
-      color: #f8fafc;
-      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(225, 6, 0, 0.35), transparent 45%),
+        linear-gradient(180deg, #161820 0%, var(--bg) 100%);
+      color: #fff;
       display: flex;
       justify-content: center;
-      align-items: flex-start;
-      padding: 10px 6px 28px;
-    }
-    .shell {
-      width: 100%;
-      max-width: 520px;
-      display: grid;
-      grid-template-columns: 1fr 34px;
-      gap: 4px;
-      align-items: start;
-    }
-    .frame {
-      background: linear-gradient(180deg, #101624 0%, #0b0f1a 100%);
-      border: 2px solid var(--line);
-      border-radius: 26px;
-      padding: 12px 11px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      box-shadow: 0 22px 60px rgba(0,0,0,.75);
-    }
-    .side-tabs {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 44px;
-    }
-    .side-tab {
-      writing-mode: vertical-rl;
-      border: 1px solid #35425e;
-      background: #141b2c;
-      color: #cbd5e1;
-      font-weight: 900;
-      font-size: 0.62rem;
-      letter-spacing: 1px;
-      padding: 10px 5px;
-      border-radius: 0 10px 10px 0;
-      cursor: pointer;
-    }
-    .side-tab[data-tab="icons"].active { background: #c026d3; color: #fff; border-color: #f0abfc; }
-    .side-tab[data-tab="heritage"].active { background: #d97706; color: #fff; border-color: #fde68a; }
-    .side-tab[data-tab="reserves"].active { background: #0284c7; color: #fff; border-color: #7dd3fc; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-      overflow-x: auto;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 900;
-      white-space: nowrap;
-      border: 1.5px solid transparent;
-      cursor: pointer;
-    }
-    .pill-season { background: #1e1322; border-color: #e11d48; color: #fff; }
-    .pill-icons { background: #3b1354; border-color: #c026d3; color: #f5d0fe; }
-    .pill-cam { background: #141c2e; border-color: #3b4d73; color: #e2e8f0; }
-    .pill-cr { background: #1d190c; border-color: var(--gold); color: var(--gold); }
-
-    .circuits-box {
-      background: #0c111d;
-      border: 1.5px solid #25324d;
-      border-radius: 18px;
-      padding: 10px 8px;
-    }
-    .circuits-title { text-align: center; font-weight: 900; font-size: 0.96rem; margin-bottom: 8px; }
-    .circuits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .track-card {
-      background: #f8fafc;
-      color: #0f172a;
-      border: 3px solid #2563eb;
-      border-radius: 14px;
-      padding: 6px 4px;
-      text-align: center;
-    }
-    .track-card.owned { border-color: var(--green); }
-    .track-name { font-size: 0.64rem; font-weight: 900; }
-    .track-svg { width: 100%; height: 42px; display: block; margin: 2px auto; }
-    .track-laps { font-size: 0.64rem; font-weight: 800; color: #334155; }
-    .track-res { font-size: 0.58rem; font-weight: 900; color: #b91c1c; min-height: 12px; }
-
-    .mid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .mid-btn {
-      background: #141c2e;
-      border: 1.5px solid #334263;
-      color: #e2e8f0;
-      border-radius: 12px;
-      padding: 8px 6px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .status-bar {
-      background: #121827;
-      border: 1.5px solid #2d3b59;
-      border-radius: 12px;
-      padding: 8px 10px;
-      text-align: center;
-      color: var(--gold);
-      font-size: 0.76rem;
-      font-weight: 800;
+      min-height: 100vh;
+      padding: 10px;
+      overflow-x: hidden;
     }
 
-    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .slot-title { font-size: 0.72rem; font-weight: 900; color: #fff; text-align: center; min-height: 24px; display: flex; align-items: flex-end; }
-    .slot-sub { font-size: 0.63rem; color: #cbd5e1; font-weight: 700; text-align: center; min-height: 18px; }
-
-    .card {
-      width: 100%;
-      background: #f8fafc;
-      color: #0f172a;
-      border: 3px solid var(--silver);
-      border-radius: 13px;
-      padding: 5px;
-      min-height: 108px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-    .card.rar-bronze { border-color: var(--bronze); }
-    .card.rar-silver { border-color: var(--silver); }
-    .card.rar-gold   { border-color: var(--gold); }
-    .card.rar-icon   {
-      border-color: var(--purple);
-      background: linear-gradient(180deg, #faf5ff, #f3e8ff);
-      box-shadow: 0 0 14px rgba(168,85,247,.5);
-    }
-    .card.locked { box-shadow: 0 0 0 2px #22c55e; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 2px; }
-    .ovr { background: #0f172a; color: #fff; font-size: 0.68rem; font-weight: 900; padding: 1px 5px; border-radius: 5px; }
-    .num-badge { background: #1e293b; color: #fff; font-size: 0.58rem; font-weight: 900; padding: 1px 4px; border-radius: 999px; }
-    .art-svg { width: 100%; height: 52px; display: block; }
-    .rar-tag { font-size: 0.56rem; font-weight: 900; text-align: center; padding: 2px 3px; border-radius: 5px; text-transform: uppercase; }
-    .rar-bronze .rar-tag { background: var(--bronze); color: #fff; }
-    .rar-silver .rar-tag { background: var(--silver); color: #0f172a; }
-    .rar-gold   .rar-tag { background: var(--gold); color: #0f172a; }
-    .rar-icon   .rar-tag { background: linear-gradient(90deg, #7e22ce, #ec4899); color: #fff; }
-
-    .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
-    .btn-lock { background: var(--gold); color: #111827; border: 0; border-radius: 13px; padding: 12px 8px; font-weight: 900; font-size: 0.86rem; cursor: pointer; }
-    .btn-replay { background: var(--red); color: #fff; border: 0; border-radius: 13px; padding: 12px 8px; font-weight: 900; font-size: 0.86rem; cursor: pointer; }
-
-    .drawer {
-      background: #0c111d;
-      border: 1.5px solid #293652;
-      border-radius: 15px;
-      padding: 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .sub-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-    .log-box { background: #070a12; border: 1px solid #1f2b44; border-radius: 10px; padding: 7px; font-size: 0.68rem; max-height: 150px; overflow-y: auto; line-height: 1.42; }
-    .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.67rem; }
-    .tbox { background: #111829; border-radius: 9px; padding: 6px; max-height: 150px; overflow-y: auto; }
-    .tbox ol { margin: 0; padding-left: 16px; }
-    .me { color: var(--gold); font-weight: 900; }
-
-    .sheet-modal {
+    #bgCamVideo {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 80;
-      background: rgba(5, 8, 15, 0.88);
-      justify-content: center;
-      padding: 12px 8px;
-      overflow-y: auto;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
     }
-    .sheet-modal.open { display: flex; }
-    .sheet-card {
+    #bgCamVideo.mirror { transform: scaleX(-1); }
+
+    body.cam-active { background: #000; }
+    body.cam-active #bgCamVideo { display: block; }
+    body.cam-active .phone {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      padding: 6px 4px 10px;
+    }
+    body.cam-active .equipped-chip,
+    body.cam-active .section-title,
+    body.cam-active .circuits-row,
+    body.cam-active .mini-actions,
+    body.cam-active .status-bar {
+      display: none;
+    }
+    body.cam-active .slot-label,
+    body.cam-active .slot-name {
+      text-shadow: 0 1px 6px rgba(0,0,0,.95);
+      font-size: 0.62rem;
+      min-height: 20px;
+      height: auto;
+    }
+    body.cam-active .card { background: rgba(255, 255, 255, 0.42); border-width: 2px; }
+    body.cam-active .card-inner svg { opacity: 0.88; }
+    body.cam-active .controls button { opacity: 0.88; }
+    body.cam-active .drawer { background: rgba(18, 22, 34, 0.94); }
+
+    .shell {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      max-width: 500px;
-      background: #0d1322;
-      border: 2px solid #2b3a5c;
-      border-radius: 22px;
-      padding: 14px 12px 18px;
+      max-width: 484px;
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+    }
+    .phone {
+      flex: 1;
+      background: #141720;
+      border: 1px solid #2e3548;
+      border-radius: 26px;
+      padding: 14px 12px 16px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.75);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .app-logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #e10600 0%, #6d28d9 70%, #0f172a 100%);
+      color: #fff;
+      font-weight: 900;
+      padding: 2px 8px 2px 4px;
+      border-radius: 999px;
+      font-style: italic;
+      border: 1px solid rgba(255,255,255,.22);
+    }
+    .app-logo-badge svg { width: 18px; height: 18px; border-radius: 6px; display: block; }
+    .cam-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cam-btn.on { background: var(--red); border-color: #fca5a5; color: #fff; }
+    .credits-pill {
+      background: rgba(31, 26, 12, 0.92);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .equipped-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(42, 16, 48, 0.9);
+      border: 1px solid #ec4899;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #fbcfe8;
+    }
+
+    .side-tabs {
+      position: sticky;
+      top: 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 20;
+    }
+    .side-tab {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      border: 0;
+      border-radius: 0 14px 14px 0;
+      padding: 10px 6px;
+      font-weight: 900;
+      font-size: 0.69rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,.45);
+    }
+    .tab-icons { background: linear-gradient(180deg, #ec4899, #7e22ce); color: #fff; }
+    .tab-heritage { background: linear-gradient(180deg, #f59e0b, #b45309); color: #111; }
+    .tab-reserves { background: linear-gradient(180deg, #06b6d4, #1d4ed8); color: #fff; }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.58);
+      z-index: 40;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(390px, 94vw);
+      height: 100%;
+      background: #121622;
+      border-left: 2px solid #d946ef;
+      padding: 16px 14px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      align-self: flex-start;
+      z-index: 41;
     }
-    .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .sheet-title { font-size: 1.05rem; font-weight: 900; margin: 0; }
-    .sheet-close {
-      width: 30px; height: 30px; border-radius: 9px; border: 1px solid #3a4c73;
-      background: #17223a; color: #e2e8f0; font-weight: 900; cursor: pointer;
-    }
-    .sheet-note {
-      background: #141e34; border: 1px solid #2b3e66; border-radius: 12px;
-      padding: 9px 10px; font-size: 0.76rem; color: #cbd5e1; line-height: 1.35;
-    }
-    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .filter-pill {
-      padding: 6px 12px; border-radius: 999px; border: 1px solid #33456b;
-      background: #141d31; color: #e2e8f0; font-size: 0.74rem; font-weight: 800; cursor: pointer;
-    }
-    .filter-pill.active { background: var(--gold); color: #111; border-color: var(--gold); }
-    .row-items { display: flex; flex-direction: column; gap: 8px; max-height: 68vh; overflow-y: auto; }
-    .item-row {
-      display: grid;
-      grid-template-columns: 56px 1fr auto;
-      gap: 10px;
+    .drawer.heritage-drawer { border-left-color: #f59e0b; }
+    .drawer.reserves-drawer { border-left-color: #06b6d4; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      background: #121a2d;
-      border: 1.5px solid #2b3d61;
-      border-radius: 15px;
-      padding: 9px 10px;
+      border-bottom: 1px solid #293249;
+      padding-bottom: 8px;
     }
-    .item-row.icon-border { border-color: var(--gold); }
-    .item-thumb {
-      width: 56px; height: 46px; border-radius: 11px;
-      background: #0a0f1c; border: 2px solid var(--gold);
-      display: flex; align-items: center; justify-content: center;
+    .drawer-head h2 { margin: 0; font-size: 1rem; color: #f5d0fe; }
+    .drawer.heritage-drawer .drawer-head h2 { color: #fde68a; }
+    .drawer.reserves-drawer .drawer-head h2 { color: #67e8f9; }
+    .close-btn {
+      background: #1e2536;
+      color: #fff;
+      border: 1px solid #3c4763;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .item-name { font-size: 0.86rem; font-weight: 900; color: #fff; }
-    .item-meta { font-size: 0.68rem; font-weight: 800; color: #94a3b8; margin-top: 2px; text-transform: uppercase; }
-    .pill-action {
-      border: 0; border-radius: 10px; padding: 7px 11px;
-      font-size: 0.74rem; font-weight: 900; cursor: pointer; white-space: nowrap;
+    .drawer-note {
+      font-size: 0.71rem;
+      color: #cbd5e1;
+      background: rgba(24, 31, 48, 0.9);
+      border-radius: 10px;
+      padding: 8px;
+      line-height: 1.38;
     }
-    .pill-action.cr { background: #4a3510; color: var(--gold); border: 1px solid #926817; }
-    .pill-action.reserve { background: #18345e; color: #7dd3fc; border: 1px solid #2c5b9e; }
-    .pill-action.equipped { background: #14532d; color: #86efac; }
+    .filter-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .filter-btn {
+      background: #1a2133;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 5px 3px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: #f59e0b; color: #111; border-color: #fde68a; }
+    .rarity-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+    .rarity-pill {
+      padding: 4px 6px;
+      border-radius: 6px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,.15);
+    }
+    .rarity-bronze { background: #5c3a21; color: #fed7aa; border-color: #b45309; }
+    .rarity-silver { background: #334155; color: #f1f5f9; border-color: #cbd5e1; }
+    .rarity-gold   { background: #5a4208; color: #fef08a; border-color: #f5c542; }
+    .rarity-ruby   { background: linear-gradient(135deg, #581c87, #9d174d); color: #fbcfe8; border-color: #f43f5e; }
+
+    .shop-card {
+      background: rgba(24, 31, 48, 0.92);
+      border: 1.5px solid #9d174d;
+      border-radius: 12px;
+      padding: 9px;
+      display: grid;
+      grid-template-columns: 60px 1fr auto;
+      gap: 9px;
+      align-items: center;
+    }
+    .drawer.heritage-drawer .shop-card { border-color: #78350f; }
+    .drawer.reserves-drawer .shop-card { border-color: #0e7490; }
+    .shop-card.equipped { border-color: #f59e0b; box-shadow: 0 0 14px rgba(245,158,11,.32); }
+    .shop-avatar {
+      width: 60px; height: 54px; border-radius: 10px; overflow: hidden;
+      border: 2px solid #e879f9; background: #0b0f19;
+    }
+    .drawer.heritage-drawer .shop-avatar { border-color: #f59e0b; }
+    .drawer.reserves-drawer .shop-avatar { border-color: #22d3ee; }
+    .shop-name { font-size: 0.82rem; font-weight: 900; }
+    .shop-meta { font-size: 0.66rem; color: #e879f9; margin-top: 2px; font-weight: 700; }
+    .drawer.heritage-drawer .shop-meta { color: #fcd34d; }
+    .drawer.reserves-drawer .shop-meta { color: #67e8f9; }
+    .shop-actions { display: flex; flex-direction: column; gap: 4px; }
+    .shop-btn { border: 0; border-radius: 7px; padding: 5px 8px; font-size: 0.65rem; font-weight: 900; cursor: pointer; white-space: nowrap; }
+    .shop-btn.buy { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; }
+    .drawer.icons-drawer .shop-btn.buy { background: linear-gradient(135deg, #f43f5e, #9333ea); color: #fff; }
+    .drawer.reserves-drawer .shop-btn.buy { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; }
+    .shop-btn.buy:disabled { opacity: 0.4; cursor: not-allowed; }
+    .shop-btn.equip { background: #2563eb; color: #fff; }
+    .shop-btn.equip-alt { background: #7e22ce; color: #fff; }
+    .shop-btn.equipped { background: var(--green); color: #fff; }
+
+    .section-title { text-align: center; font-size: 1.05rem; font-weight: 900; margin: 4px 0 8px; }
+    .circuits-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .circuit-box {
+      background: #e5e7eb; border: 3px solid var(--blue); border-radius: 10px;
+      padding: 6px 4px; text-align: center; color: var(--text-dark); min-height: 104px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    }
+    .circuit-box.classic { border-color: #d97706; background: #fef3c7; }
+    .circuit-box.done { border-color: var(--gold); box-shadow: 0 0 12px rgba(245,197,66,.35); }
+    .circuit-name { font-size: 0.62rem; font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+    .circuit-laps { font-size: 0.54rem; font-weight: 800; color: #334155; }
+    .circuit-pts { font-size: 0.6rem; font-weight: 800; color: #b91c1c; min-height: 20px; }
+
+    .mini-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .mini-btn {
+      background: #1f2534; color: #f8fafc; border: 1px solid #39425a;
+      border-radius: 8px; padding: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
+    }
+
+    .race-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 18, 0.94);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .race-modal.open { display: flex; }
+    .race-box {
+      width: 100%;
+      max-width: 470px;
+      background: #0e1320;
+      border: 2px solid var(--red);
+      border-radius: 18px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .race-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--red), #111827);
+      padding: 7px 10px;
+      border-radius: 10px;
+    }
+    .phase-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      background: #2563eb;
+      color: #fff;
+    }
+    .phase-pill.race { background: #16a34a; color: #fff; }
+    .race-timer {
+      background: #0f172a;
+      color: var(--gold);
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      font-size: 0.75rem;
+    }
+    .tracker-layout {
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .pos-board {
+      background: #141b2c;
+      border: 1px solid #2b3650;
+      border-radius: 10px;
+      padding: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .pos-board-title {
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #253048;
+      padding-bottom: 3px;
+    }
+    .pos-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 3px;
+      border-radius: 5px;
+    }
+    .pos-row.me { background: rgba(245, 197, 66, 0.16); color: var(--gold); }
+    .pos-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .pos-strat { margin-left: auto; font-size: 0.54rem; color: #94a3b8; font-weight: 800; }
+    .pos-pit { margin-left: auto; font-size: 0.56rem; color: var(--gold); font-weight: 900; }
+    #raceCanvas {
+      width: 100%;
+      height: 290px;
+      background: #0b0f1b;
+      border-radius: 10px;
+      border: 1px solid #2b354f;
+      display: block;
+    }
+    .race-ticker {
+      font-size: 0.72rem;
+      color: #e2e8f0;
+      text-align: center;
+      min-height: 18px;
+      font-weight: 700;
+    }
+    .race-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .race-actions button { border: 0; border-radius: 10px; padding: 9px 6px; font-size: 0.74rem; font-weight: 900; cursor: pointer; }
+    .btn-skip { background: #334155; color: #fff; }
+    .btn-pit { background: var(--gold); color: #111; }
+    .btn-pit-d2 { background: #38bdf8; color: #0f172a; }
+
+    .podium-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, rgba(109, 40, 217, 0.45), rgba(6, 9, 18, 0.96));
+      z-index: 70;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .podium-modal.open { display: flex; }
+    .podium-box {
+      width: 100%;
+      max-width: 420px;
+      background: #111626;
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+    }
+    .podium-title { font-size: 1.05rem; font-weight: 900; color: var(--gold); margin-bottom: 4px; }
+    .podium-sub { font-size: 0.75rem; color: #cbd5e1; margin-bottom: 14px; }
+    .podium-stage {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 8px;
+      align-items: end;
+      height: 175px;
+    }
+    .podium-step {
+      border-radius: 12px 12px 6px 6px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      font-weight: 900;
+      border: 1px solid rgba(255,255,255,.2);
+    }
+    .podium-1 { height: 100%; background: linear-gradient(180deg, #facc15, #a16207); color: #111; }
+    .podium-2 { height: 78%; background: linear-gradient(180deg, #e2e8f0, #64748b); color: #111; }
+    .podium-3 { height: 64%; background: linear-gradient(180deg, #fb923c, #9a3412); color: #fff; }
+    .podium-pts { font-size: 0.68rem; opacity: 0.9; margin-top: 2px; }
+
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; align-items: end; }
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; align-items: end; }
+    .slot-wrap { display: flex; flex-direction: column; height: 100%; justify-content: flex-end; }
+    .slot-label { font-size: 0.74rem; font-weight: 900; text-align: center; min-height: 30px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 2px; }
+    .slot-name { font-size: 0.63rem; font-weight: 800; color: #f8fafc; height: 28px; display: flex; align-items: center; justify-content: center; text-align: center; margin-bottom: 4px; }
+    .card { width: 100%; background: var(--card-bg); border: 3px solid var(--red); border-radius: 8px; color: var(--text-dark); cursor: pointer; overflow: hidden; position: relative; }
+    .row-4 .card { height: 94px; }
+    .row-2 .card { height: 76px; }
+    .card.rarity-bronze { border-color: #b45309; }
+    .card.rarity-silver { border-color: #94a3b8; }
+    .card.rarity-gold   { border-color: #eab308; }
+    .card.rarity-ruby   { border-color: #e11d48; box-shadow: 0 0 12px rgba(225,29,72,.55); }
+    .card.pickable { border-color: var(--gold); transform: translateY(-2px); }
+    .card.locked { outline: 2px solid var(--green); outline-offset: -2px; }
+    .card-inner { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 2px; }
+    .card-ovr { position: absolute; top: 2px; left: 3px; font-size: 0.55rem; font-weight: 900; padding: 1px 4px; border-radius: 4px; background: #0f172a; color: #fff; }
+    .card-tag { position: absolute; bottom: 2px; right: 3px; font-size: 0.54rem; font-weight: 900; padding: 1px 4px; border-radius: 4px; background: rgba(15,23,42,.9); color: #fff; }
+    .card.locked .card-tag { background: var(--green); }
+    .card.pickable .card-tag { background: var(--gold); color: #111; }
+
+    .status-bar { text-align: center; font-size: 0.75rem; font-weight: 800; background: #0f131c; border: 1px solid #2d354b; border-radius: 10px; padding: 7px; margin-bottom: 8px; color: #fde047; }
+    .standings-panel { display: none; background: rgba(14,18,27,.92); border: 1px solid #334155; border-radius: 12px; padding: 9px; margin-bottom: 9px; font-size: 0.71rem; }
+    .standings-panel.show { display: block; }
+    .standings-header { font-weight: 900; color: var(--gold); margin-bottom: 4px; text-align: center; }
+    .reward-line { text-align: center; font-size: 0.72rem; font-weight: 900; color: #4ade80; margin-bottom: 6px; }
+    .standings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .standings-col { background: #151b28; border-radius: 8px; padding: 6px; max-height: 290px; overflow-y: auto; }
+    .standings-col h3 { margin: 0 0 4px; font-size: 0.68rem; color: #93c5fd; text-transform: uppercase; }
+    .standings-list { margin: 0; padding-left: 16px; line-height: 1.35; }
+    .standings-list li.me { color: var(--gold); font-weight: 900; }
+
+    .controls { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
+    .controls button { border: 0; border-radius: 11px; padding: 11px; font-weight: 900; font-size: 0.85rem; cursor: pointer; }
+    .btn-stop { background: linear-gradient(135deg, #facc15, #eab308); color: #111; }
+    .btn-stop:disabled { opacity: 0.4; }
+    .btn-reset { background: var(--red); color: #fff; }
   </style>
 </head>
 <body>
+  <video id="bgCamVideo" class="mirror" autoplay playsinline muted></video>
+
   <div class="shell">
-    <div class="frame">
-      <div class="topbar">
-        <div style="display:flex;gap:5px;align-items:center;">
-          <span class="pill pill-season">F1 2026</span>
-          <button class="pill pill-icons" id="iconsPillBtn" type="button">Icons: None</button>
+    <div class="phone">
+      <div class="top-bar">
+        <div class="top-left">
+          <span class="app-logo-badge">
+            <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0b0c10"/><path d="M5 22 L13 10 L28 10 L25 14 L15 14 L10 22 Z" fill="#fff"/><path d="M16 18 L27 12 L25 18 Z" fill="#e10600"/></svg>
+            F1 2026
+          </span>
+          <span class="equipped-chip" id="equippedChip">Icons: None</span>
         </div>
-        <div style="display:flex;gap:5px;align-items:center;">
-          <button class="pill pill-cam" id="timerBtn" type="button">⏱ 12s</button>
-          <span class="pill pill-cr" id="crPill">0 CR</span>
+        <div class="top-right">
+          <button class="cam-btn" id="toggleCamBtn" type="button">📷 Cam</button>
+          <button class="cam-btn" id="flipCamBtn" type="button" style="display:none;">🔄</button>
+          <span class="credits-pill" id="creditsPill">0 CR</span>
         </div>
       </div>
 
-      <div class="circuits-box">
-        <div class="circuits-title">Racing Circuits (2026 Season):</div>
-        <div class="circuits-grid" id="circuitsGrid"></div>
+      <div class="section-title">Racing Circuits (2026 Season):</div>
+      <div class="circuits-row" id="circuitsRow"></div>
+
+      <div class="mini-actions">
+        <button class="mini-btn" id="rerollCircuitsBtn" type="button">🎲 New Circuits</button>
+        <button class="mini-btn" id="ratingBtn" type="button">Rating: --/100</button>
       </div>
 
-      <div class="mid-row">
-        <button class="mid-btn" id="newCircuitsBtn" type="button">🎲 New Circuits</button>
-        <button class="mid-btn" id="ratingBtn" type="button">Rating: live...</button>
-      </div>
-
-      <div class="status-bar" id="statusBar">Spinning — press LOCK / STOP.</div>
-
-      <div class="row-4" id="row4"></div>
-      <div class="row-2" id="row2"></div>
-
-      <div class="cta-row">
-        <button class="btn-lock" id="lockBtn" type="button">II LOCK / STOP</button>
-        <button class="btn-replay" id="replayBtn" type="button">↻ Replay</button>
-      </div>
-
-      <div class="drawer">
-        <div class="sub-actions">
-          <button class="mid-btn" id="raceBtn" type="button">🏁 Race</button>
-          <button class="mid-btn" id="recruitBtn" type="button">➕ Recruit (100 CR)</button>
-          <button class="mid-btn" id="garageBtn" type="button">🛠 Garage</button>
+      <div class="standings-panel" id="standingsPanel">
+        <div class="standings-header" id="standingsTitle"></div>
+        <div class="reward-line" id="rewardLine"></div>
+        <div class="standings-grid">
+          <div class="standings-col">
+            <h3 id="constructorsHeading">Constructors (11)</h3>
+            <ol class="standings-list" id="teamStandings"></ol>
+          </div>
+          <div class="standings-col">
+            <h3>Drivers (22)</h3>
+            <ol class="standings-list" id="driverStandings"></ol>
+          </div>
         </div>
-        <div class="log-box" id="raceLog">Fin au chrono (tours partiels). Pit stops independants par GP.</div>
-        <div class="tables">
-          <div class="tbox"><div style="font-weight:900;color:#7dd3fc;">Constructors (D1+D2)</div><ol id="conList"></ol></div>
-          <div class="tbox"><div style="font-weight:900;color:#fde68a;">Drivers</div><ol id="drvList"></ol></div>
-        </div>
+      </div>
+
+      <div class="status-bar" id="statusBar">Press LOCK / STOP to freeze.</div>
+
+      <div class="row-4" id="rowTop"></div>
+      <div class="row-2" id="rowBottom"></div>
+
+      <div class="controls">
+        <button class="btn-stop" id="stopBtn" type="button">⏸ LOCK / STOP</button>
+        <button class="btn-reset" id="resetBtn" type="button">↻ Replay</button>
       </div>
     </div>
 
     <div class="side-tabs">
-      <button class="side-tab" data-tab="icons" type="button">★ ICONS</button>
-      <button class="side-tab" data-tab="heritage" type="button">HERITAGE</button>
-      <button class="side-tab" data-tab="reserves" type="button">RESERVES</button>
+      <button class="side-tab tab-icons" id="openIconsBtn" type="button">★ ICONS</button>
+      <button class="side-tab tab-heritage" id="openHeritageBtn" type="button">🏛️ HERITAGE</button>
+      <button class="side-tab tab-reserves" id="openReservesBtn" type="button">🧪 RESERVES</button>
     </div>
   </div>
 
-  <div class="sheet-modal" id="sheetModal">
-    <div class="sheet-card" id="sheetCard">
-      <div class="sheet-head">
-        <h2 class="sheet-title" id="sheetTitle">Garage &amp; Heritage</h2>
-        <button class="sheet-close" id="sheetClose" type="button">✕</button>
+  <!-- Live Tracker F1 Modal -->
+  <div class="race-modal" id="raceModal" aria-hidden="true">
+    <div class="race-box">
+      <div class="race-head">
+        <span id="raceTitle">LIVE · GP 2026</span>
+        <span class="phase-pill" id="phasePill">QUALI 10s</span>
+        <span class="race-timer" id="raceTimer">10.0s</span>
       </div>
-      <div class="sheet-note" id="sheetNote"></div>
-      <div class="filter-pills" id="sheetFilters"></div>
-      <div class="row-items" id="sheetItems"></div>
-      <div style="display:flex;justify-content:flex-end;">
-        <button class="mid-btn" id="resetBtn" type="button">Reset Save</button>
+      <div class="tracker-layout">
+        <div class="pos-board">
+          <div class="pos-board-title" id="posBoardTitle">QUALI LIVE</div>
+          <div id="posBoardList"></div>
+        </div>
+        <canvas id="raceCanvas" width="318" height="290"></canvas>
+      </div>
+      <div class="race-ticker" id="raceTicker">Mini-qualifying underway...</div>
+      <div class="race-actions">
+        <button class="btn-pit" id="pitD1Btn" type="button">🛠️ Pit D1</button>
+        <button class="btn-pit-d2" id="pitD2Btn" type="button">🛠️ Pit D2</button>
+        <button class="btn-skip" id="skipRaceBtn" type="button">⏭️ Skip</button>
       </div>
     </div>
+  </div>
+
+  <!-- 4s Podium Animation Modal -->
+  <div class="podium-modal" id="podiumModal" aria-hidden="true">
+    <div class="podium-box">
+      <div class="podium-title">🏆 SEASON PODIUM</div>
+      <div class="podium-sub" id="podiumCountdown">4.0s</div>
+      <div class="podium-stage" id="podiumStage"></div>
+    </div>
+  </div>
+
+  <!-- Drawers -->
+  <div class="drawer-backdrop" id="iconsBackdrop">
+    <aside class="drawer icons-drawer">
+      <div class="drawer-head"><h2>Icon Shop</h2><button class="close-btn" id="closeIconsBtn" type="button">✕</button></div>
+      <div class="drawer-note">Equip up to <strong>two icons</strong> into <strong>D1</strong> and/or <strong>D2</strong> (LOCK). Resets on close.</div>
+      <div class="rarity-legend">
+        <div class="rarity-pill rarity-bronze">Bronze: 1–70</div>
+        <div class="rarity-pill rarity-silver">Silver: 71–85</div>
+        <div class="rarity-pill rarity-gold">Gold: 86–95</div>
+        <div class="rarity-pill rarity-ruby">Ruby: &gt; 95</div>
+      </div>
+      <div id="iconsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </aside>
+  </div>
+
+  <div class="drawer-backdrop" id="heritageBackdrop">
+    <aside class="drawer heritage-drawer">
+      <div class="drawer-head"><h2>Garage & Heritage</h2><button class="close-btn" id="closeHeritageBtn" type="button">✕</button></div>
+      <div class="drawer-note">Equipping an icon car adds your <strong>Heritage Team</strong> on the grid so standings & points always count.</div>
+      <div class="filter-row" id="heritageFilters">
+        <button class="filter-btn active" data-filter="all" type="button">All</button>
+        <button class="filter-btn" data-filter="car" type="button">Cars</button>
+        <button class="filter-btn" data-filter="engine" type="button">Engines</button>
+        <button class="filter-btn" data-filter="staff" type="button">Staff</button>
+        <button class="filter-btn" data-filter="track" type="button">Tracks</button>
+      </div>
+      <div id="heritageList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </aside>
+  </div>
+
+  <div class="drawer-backdrop" id="reservesBackdrop">
+    <aside class="drawer reserves-drawer">
+      <div class="drawer-head"><h2>Reserve Drivers</h2><button class="close-btn" id="closeReservesBtn" type="button">✕</button></div>
+      <div class="drawer-note">Unlock reserves with <strong>CR</strong> and place them in <strong>D1</strong> or <strong>D2</strong> (LOCK).</div>
+      <div id="reservesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </aside>
   </div>
 
   <script>
-    const SAVE_KEY = "f1_2026_draft_simple_v1";
-
-    const ICONS = [
-      { id: "ic_senna", name: "Ayrton Senna", role: "d1", ovr: 100, num: 12, suit: "#ef4444", code: "SEN", era: "Icon 1988" },
-      { id: "ic_mansell", name: "Nigel Mansell", role: "d1", ovr: 97, num: 5, suit: "#eab308", code: "MAN", era: "Icon 1992" },
-      { id: "ic_schumi", name: "M. Schumacher", role: "d1", ovr: 99, num: 1, suit: "#dc2626", code: "MSC", era: "Icon 2004" },
-      { id: "ic_fangio", name: "J.M. Fangio", role: "d1", ovr: 98, num: 2, suit: "#94a3b8", code: "FAN", era: "Icon 1957" },
-      { id: "ic_prost", name: "Alain Prost", role: "d2", ovr: 96, num: 2, suit: "#f97316", code: "PRO", era: "Icon 1993" },
-      { id: "ic_lauda", name: "Niki Lauda", role: "d2", ovr: 95, num: 11, suit: "#dc2626", code: "LAU", era: "Icon 1977" },
-      { id: "ic_clark", name: "Jim Clark", role: "d2", ovr: 96, num: 25, suit: "#15803d", code: "CLA", era: "Icon 1965" },
-      { id: "ic_ham", name: "Lewis Hamilton", role: "d1", ovr: 97, num: 44, suit: "#06b6d4", code: "HAM", era: "Icon" },
-      { id: "ic_ver", name: "Max Verstappen", role: "d1", ovr: 98, num: 1, suit: "#1d4ed8", code: "VER", era: "Icon" },
-      { id: "ic_mp44", name: "McLaren MP4/4", role: "livery", ovr: 100, num: 0, suit: "#f97316", code: "MP4", era: "Icon 1988" },
-      { id: "ic_fw14b", name: "Williams FW14B", role: "livery", ovr: 97, num: 0, suit: "#eab308", code: "FW1", era: "Icon 1992" },
-      { id: "ic_honda", name: "Honda V10", role: "engine", ovr: 96, num: 0, suit: "#dc2626", code: "V10", era: "Icon" }
+    const LEGACY_STORAGE_KEYS = [
+      "f1_2026_icons_save_v1", "f1_2026_icons_save_v2",
+      "f1_2026_icons_save_v3", "f1_2026_icons_save_v4", "f1_2026_icons_save_v5"
     ];
-
-    const DRIVERS = [
-      ["Oscar Piastri", 81, "#f97316", "PIA"], ["Nico Hulkenberg", 27, "#22c55e", "HUL"],
-      ["Max Verstappen", 1, "#1d4ed8", "VER"], ["Charles Leclerc", 16, "#dc2626", "LEC"],
-      ["Lando Norris", 4, "#f59e0b", "NOR"], ["George Russell", 63, "#06b6d4", "RUS"],
-      ["Carlos Sainz", 55, "#ef4444", "SAI"], ["Fernando Alonso", 14, "#16a34a", "ALO"]
-    ];
-    const PRINCIPALS = [
-      ["Frederic Vasseur", "#dc2626", "FER"], ["Toto Wolff", "#06b6d4", "MER"],
-      ["Christian Horner", "#1d4ed8", "RBR"], ["Andrea Stella", "#f97316", "MCL"]
-    ];
-    const ENGINES = [
-      ["Cadillac", "#334155", "CAD"], ["Ferrari", "#dc2626", "FER"],
-      ["Mercedes", "#06b6d4", "MER"], ["Honda RBPT", "#1d4ed8", "RBR"]
-    ];
-    const LIVERIES = [
-      ["Racing Bulls (VCARB)", "#2563eb", "VCB"], ["Ferrari", "#dc2626", "FER"],
-      ["McLaren", "#f97316", "MCL"], ["Williams", "#0ea5e9", "WIL"]
-    ];
-    const PITS = [
-      ["Ferrari", "#dc2626", "FER"], ["Red Bull", "#1d4ed8", "RBR"],
-      ["McLaren", "#f97316", "MCL"], ["Mercedes", "#06b6d4", "MER"]
-    ];
+    function wipeSessionStorage() {
+      try { LEGACY_STORAGE_KEYS.forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch {}
+    }
+    wipeSessionStorage();
 
     const CIRCUITS = [
-      { id: "zandvoort", name: "ZANDVOORT", laps: 72, price: 0, sec: "S1 Banked · S2 Dunes · S3 Chicane", d: "M10 34 C24 10, 56 8, 72 22 C88 34, 108 12, 118 30 C102 42, 62 40, 36 41 Z" },
-      { id: "suzuka", name: "SUZUKA", laps: 53, price: 0, sec: "S1 Esses · S2 Degner · S3 130R", d: "M10 36 C24 36, 32 10, 48 12 C62 14, 54 30, 72 25 C88 20, 104 8, 116 20 C124 34, 98 42, 72 40 C44 38, 24 42, 10 36 Z" },
-      { id: "austin", name: "AUSTIN", laps: 56, price: 0, sec: "S1 Climb · S2 Esses · S3 Back Straight", d: "M8 36 L34 12 L52 24 L66 14 L86 10 L118 20 L96 38 L54 40 L34 38 Z" },
-      { id: "spa", name: "SPA", laps: 44, price: 220, sec: "S1 Eau Rouge · S2 Kemmel · S3 Pouhon", d: "M8 34 L30 34 L46 10 L62 24 L92 12 L118 18 L112 38 L74 36 L44 42 Z" },
-      { id: "monza", name: "MONZA", laps: 53, price: 180, sec: "S1 Variante · S2 Lesmo · S3 Parabolica", d: "M8 20 L102 14 L120 28 L102 40 L24 40 L8 32 Z" },
-      { id: "interlagos", name: "INTERLAGOS", laps: 71, price: 240, sec: "S1 Senna S · S2 Reta Oposta · S3 Subida", d: "M14 12 L96 12 L116 24 L86 28 L94 40 L24 40 L12 26 Z" },
-      { id: "silverstone", name: "SILVERSTONE", laps: 52, price: 260, sec: "S1 Maggotts · S2 Becketts · S3 Stowe", d: "M12 36 L32 12 L82 12 L116 22 L96 38 L50 36 L32 42 Z" },
-      { id: "monaco", name: "MONACO", laps: 78, price: 320, sec: "S1 Casino · S2 Tunnel · S3 Rascasse", d: "M12 38 L12 12 L62 12 L62 24 L114 24 L114 40 L52 40 L36 30 Z" }
+      { name: "Melbourne", laps: 58, sec: "S1 Albert · S2 Lakeside · S3 Chicane", path: "M10 24 L17 12 L25 9 L37 7 L47 11 L54 16 L49 23 L41 26 L21 26 L13 25 Z", chicane: "M22 25 L26 22 L30 25" },
+      { name: "Shanghai", laps: 56, sec: "S1 Snail · S2 Hairpin · S3 Back Straight", path: "M9 22 C13 13, 21 9, 28 8 L45 9 L53 10 L50 19 L42 24 L18 25 Z", chicane: "M14 15 C19 10, 24 12, 22 17" },
+      { name: "Suzuka", laps: 53, sec: "S1 Esses · S2 Degner · S3 130R", path: "M8 24 C15 11, 21 18, 26 17 C31 16, 33 10, 38 11 L54 18 L47 25 L16 25 Z", chicane: "M44 24 L48 21 L51 24" },
+      { name: "Sakhir", laps: 57, sec: "S1 T1-T4 · S2 Back Straight · S3 Final", path: "M12 8 L48 8 L51 16 L44 25 L27 23 L14 25 Z", chicane: "M35 16 L41 18 L37 22" },
+      { name: "Jeddah", laps: 50, sec: "S1 Walls · S2 Chicane · S3 Waterfront", path: "M24 6 L34 12 L29 18 L36 22 L26 26 L36 27", chicane: "M29 16 L33 19" },
+      { name: "Miami", laps: 57, sec: "S1 Stadium · S2 Viaduct · S3 Chicane", path: "M8 10 L48 9 L53 16 L44 23 L26 25 L12 18 Z", chicane: "M27 14 L33 14 L30 18" },
+      { name: "Montreal (Canada)", laps: 70, sec: "S1 Senna S · S2 Casino · S3 Hairpin", path: "M8 22 L54 22 L52 15 L45 12 L16 12 L10 17 Z", chicane: "M24 22 L28 19 L32 22" },
+      { name: "Monaco", laps: 78, sec: "S1 Casino · S2 Tunnel · S3 Rascasse", path: "M10 25 L16 9 L34 8 L48 16 L52 25 L36 26 L26 26 Z", chicane: "M34 25 L38 22 L42 25" },
+      { name: "Barcelona-Catalunya", laps: 66, sec: "S1 Elf · S2 Campsa · S3 Final", path: "M10 24 L22 9 L42 9 L50 10 L52 21 L34 24 L24 25 Z", chicane: "M42 15 L47 17" },
+      { name: "Spielberg", laps: 71, sec: "S1 Remus · S2 Schloss · S3 Rindt", path: "M10 24 L30 9 L45 11 L52 14 L38 25 Z", chicane: "M34 16 L39 18" },
+      { name: "Silverstone", laps: 52, sec: "S1 Maggotts · S2 Becketts · S3 Stowe", path: "M10 25 L24 9 L40 9 L49 10 L54 19 L34 25 L16 25 Z", chicane: "M27 12 C32 9, 36 14, 40 11" },
+      { name: "Spa-Francorchamps", laps: 44, sec: "S1 Eau Rouge · S2 Kemmel · S3 Pouhon", path: "M9 24 L17 15 L22 8 L45 9 L54 18 L43 25 L36 26 L18 25 Z", chicane: "M44 23 L48 20 L51 23" },
+      { name: "Hungaroring", laps: 70, sec: "S1 Chicane · S2 Bowl · S3 Final", path: "M10 23 C14 7, 46 7, 52 22 L38 25 L28 26 Z", chicane: "M22 12 L27 15 L31 12" },
+      { name: "Zandvoort", laps: 72, sec: "S1 Tarzan · S2 Scheivlak · S3 Banked", path: "M10 22 C18 8, 42 8, 52 21 C44 26, 32 24, 24 25 Z", chicane: "M34 13 L39 16" },
+      { name: "Monza", laps: 53, sec: "S1 Variante · S2 Lesmo · S3 Parabolica", path: "M10 23 L42 23 L52 23 L54 13 L32 10 L14 16 Z", chicane: "M19 23 L23 20 L27 23" },
+      { name: "Madrid", laps: 57, sec: "S1 Valdebebas · S2 Curves · S3 Arena", path: "M11 9 L47 10 L53 22 L37 25 L28 26 L13 19 Z", chicane: "M36 14 L41 17" },
+      { name: "Baku", laps: 51, sec: "S1 Old City · S2 Castle · S3 Quay", path: "M8 10 L52 10 L52 25 L28 25 L16 25 Z", chicane: "M28 10 L32 14 L36 10" },
+      { name: "Sepang / Bahrain", laps: 56, sec: "S1 Hairpin · S2 Back Straight · S3 Final", path: "M10 24 L26 8 L54 11 L46 21 L28 19 L18 26 Z", chicane: "M34 15 L40 17" },
+      { name: "Singapore", laps: 62, sec: "S1 Anderson · S2 Bay · S3 Raffles", path: "M10 24 L14 9 L48 10 L52 24 L34 25 L24 25 Z", chicane: "M26 10 L30 14 L34 10" },
+      { name: "Austin", laps: 56, sec: "S1 Climb · S2 Esses · S3 Back Straight", path: "M10 24 L24 9 L33 13 L42 15 L52 10 L46 25 Z", chicane: "M24 14 L29 17 L33 14" },
+      { name: "Mexico City", laps: 71, sec: "S1 Complex · S2 Foro Sol · S3 Peraltada", path: "M10 10 L48 10 L52 23 L38 25 L26 25 L12 18 Z", chicane: "M33 21 L38 24 L42 20" },
+      { name: "Interlagos", laps: 71, sec: "S1 Senna S · S2 Reta Oposta · S3 Subida", path: "M12 10 L48 10 L52 22 L36 24 L24 25 L12 18 Z", chicane: "M16 14 L21 17" },
+      { name: "Las Vegas", laps: 50, sec: "S1 Strip · S2 Sphere · S3 Harmon", path: "M10 8 L50 8 L50 26 L10 26 Z", chicane: "M26 26 L30 22 L34 26" },
+      { name: "Lusail", laps: 57, sec: "S1 T1-T6 · S2 Fast Trio · S3 Final", path: "M10 14 L34 8 L52 18 L34 26 L10 22 Z", chicane: "M26 12 L31 15" },
+      { name: "Yas Marina", laps: 58, sec: "S1 Hairpin · S2 Marina · S3 Hotel", path: "M10 12 L48 9 L52 20 L38 25 L30 26 L12 21 Z", chicane: "M34 22 L39 25" }
     ];
 
-    const RESERVES = [
-      { id: "r_mick", name: "Mick Schumacher", ovr: 82, num: 47, price: 75, suit: "#dc2626" },
-      { id: "r_ric", name: "Daniel Ricciardo", ovr: 86, num: 3, price: 110, suit: "#2563eb" },
-      { id: "r_zhou", name: "Zhou Guanyu", ovr: 78, num: 24, price: 65, suit: "#16a34a" },
-      { id: "r_drug", name: "Felipe Drugovich", ovr: 77, num: 34, price: 60, suit: "#15803d" },
-      { id: "r_theo", name: "Theo Pourchaire", ovr: 76, num: 98, price: 55, suit: "#ef4444" },
-      { id: "r_law", name: "Liam Lawson", ovr: 80, num: 30, price: 72, suit: "#1d4ed8" },
-      { id: "r_bea", name: "Oliver Bearman", ovr: 79, num: 87, price: 69, suit: "#e11d48" },
-      { id: "r_bot", name: "Valtteri Bottas", ovr: 84, num: 77, price: 90, suit: "#22c55e" },
-      { id: "r_col", name: "Franco Colapinto", ovr: 78, num: 43, price: 66, suit: "#0ea5e9" },
-      { id: "r_had", name: "Isack Hadjar", ovr: 77, num: 6, price: 62, suit: "#3b82f6" }
+    const ICON_SHOP = [
+      { id: "senna", name: "Ayrton Senna", era: "1984–1994", code: "SEN", num: "12", score: 99, price: 160, color: "#facc15", accent: "#16a34a" },
+      { id: "schumacher", name: "Michael Schumacher", era: "1991–2012", code: "MSC", num: "7", score: 99, price: 200, color: "#e10600", accent: "#f8fafc" },
+      { id: "vettel", name: "Sebastian Vettel", era: "2007–2022", code: "VET", num: "5", score: 97, price: 140, color: "#1e41ff", accent: "#f59e0b" },
+      { id: "button", name: "Jenson Button", era: "2000–2017", code: "BUT", num: "22", score: 96, price: 120, color: "#f8fafc", accent: "#2563eb" },
+      { id: "fangio", name: "Juan Manuel Fangio", era: "1950–1958", code: "FAN", num: "24", score: 100, price: 230, color: "#eab308", accent: "#111827" },
+      { id: "prost", name: "Alain Prost", era: "1980–1993", code: "PRO", num: "2", score: 98, price: 150, color: "#ef4444", accent: "#facc15" },
+      { id: "lauda", name: "Niki Lauda", era: "1971–1985", code: "LAU", num: "1", score: 97, price: 150, color: "#dc2626", accent: "#ffffff" },
+      { id: "clark", name: "Jim Clark", era: "1960–1968", code: "CLK", num: "25", score: 99, price: 210, color: "#15803d", accent: "#facc15" },
+      { id: "mansell", name: "Nigel Mansell", era: "1980–1995", code: "MAN", num: "5", score: 97, price: 175, color: "#eab308", accent: "#1d4ed8" },
+      { id: "alonso_leg", name: "Fernando Alonso (Icon)", era: "2001–2026", code: "ALO", num: "14", score: 97, price: 185, color: "#006f62", accent: "#cedc00" },
+      { id: "hakkinen", name: "Mika Hakkinen", era: "1991–2001", code: "HAK", num: "1", score: 96, price: 165, color: "#e2e8f0", accent: "#111827" },
+      { id: "hamilton_leg", name: "Sir Lewis (Legacy)", era: "2007–2024", code: "LH4", num: "44", score: 99, price: 210, color: "#a855f7", accent: "#facc15" }
     ];
 
-    const HERITAGE = [
-      { id: "h_fw14b", name: "Williams FW14B (1992)", cat: "cars", ovr: 99, price: 210, color: "#eab308", code: "FW14" },
-      { id: "h_312t", name: "Ferrari 312T (1975)", cat: "cars", ovr: 97, price: 185, color: "#dc2626", code: "312T" },
-      { id: "h_mp44", name: "McLaren MP4/4 (1988)", cat: "cars", ovr: 100, price: 240, color: "#f97316", code: "MP44" },
-      { id: "h_rb19", name: "Red Bull RB19 (2023)", cat: "cars", ovr: 98, price: 205, color: "#2563eb", code: "RB19" },
-      { id: "h_v10", name: "Ferrari V10", cat: "engines", ovr: 96, price: 190, color: "#dc2626", code: "V10" },
-      { id: "h_todt", name: "Jean Todt Crew", cat: "staff", ovr: 97, price: 210, color: "#dc2626", code: "TP" }
+    const RESERVE_SHOP = [
+      { id: "mick", name: "Mick Schumacher", team: "RES", num: "47", score: 82, price: 75, color: "#334155", accent: "#e10600" },
+      { id: "ricciardo", name: "Daniel Ricciardo", team: "RES", num: "3", score: 86, price: 110, color: "#1d4ed8", accent: "#facc15" },
+      { id: "zhou", name: "Zhou Guanyu", team: "RES", num: "24", score: 78, price: 65, color: "#16a34a", accent: "#f8fafc" },
+      { id: "drugovich", name: "Felipe Drugovich", team: "RES", num: "34", score: 77, price: 60, color: "#006f62", accent: "#cedc00" },
+      { id: "pourchaire", name: "Theo Pourchaire", team: "RES", num: "98", score: 76, price: 55, color: "#dc2626", accent: "#111827" },
+      { id: "lawson", name: "Liam Lawson", team: "RES", num: "30", score: 80, price: 72, color: "#2563eb", accent: "#f8fafc" },
+      { id: "bearman", name: "Oliver Bearman", team: "RES", num: "87", score: 79, price: 70, color: "#e11d48", accent: "#f8fafc" },
+      { id: "bottas", name: "Valtteri Bottas", team: "RES", num: "77", score: 84, price: 90, color: "#22c55e", accent: "#0f172a" },
+      { id: "colapinto", name: "Franco Colapinto", team: "RES", num: "43", score: 78, price: 66, color: "#0ea5e9", accent: "#facc15" },
+      { id: "hadjar_res", name: "Isack Hadjar (Res)", team: "RES", num: "6", score: 81, price: 78, color: "#1e41ff", accent: "#f5c542" }
     ];
 
-    const state = {
-      credits: 400,
-      raceSec: 12,
-      spinning: false,
-      heritageFilter: "all",
-      ownedTracks: ["zandvoort", "suzuka", "austin"],
-      circuits: ["zandvoort", "suzuka", "austin"],
-      ownedHeritage: [],
-      unlockedReserves: [],
-      unlockedIcons: new Set(),
-      locked: { d1: false, d2: false, principal: false, engine: false, livery: false, pitstop: false },
-      cards: {}
+    const HERITAGE_SHOP = [
+      { id: "fw14b", cat: "car", slot: "livery", name: "Williams FW14B (1992)", code: "W92", score: 99, price: 210, color: "#facc15", accent: "#1e3a8a" },
+      { id: "f312t", cat: "car", slot: "livery", name: "Ferrari 312T (1975)", code: "312", score: 97, price: 185, color: "#dc2626", accent: "#e2e8f0" },
+      { id: "mp44", cat: "car", slot: "livery", name: "McLaren MP4/4 (1988)", code: "M88", score: 100, price: 240, color: "#f97316", accent: "#ffffff" },
+      { id: "rb19", cat: "car", slot: "livery", name: "Red Bull RB19 (2023)", code: "R23", score: 98, price: 205, color: "#1d4ed8", accent: "#facc15" },
+      { id: "alfa_158_159", cat: "car", slot: "livery", name: "Alfa Romeo 158/159 Alfetta (1950–51)", code: "A159", score: 94, price: 145, color: "#991b1b", accent: "#fef2f2" },
+      { id: "fer_500", cat: "car", slot: "livery", name: "Ferrari 500 (1952–53)", code: "F500", score: 95, price: 155, color: "#dc2626", accent: "#facc15" },
+      { id: "mb_w196", cat: "car", slot: "livery", name: "Mercedes-Benz W196 (1954–55)", code: "W196", score: 96, price: 170, color: "#cbd5e1", accent: "#0f172a" },
+      { id: "mas_250f", cat: "car", slot: "livery", name: "Maserati 250F (1954–57)", code: "250F", score: 95, price: 160, color: "#b91c1c", accent: "#fde047" },
+      { id: "coop_t51", cat: "car", slot: "livery", name: "Cooper T51 (1959–60)", code: "T51", score: 94, price: 150, color: "#15803d", accent: "#facc15" },
+      { id: "lotus_25", cat: "car", slot: "livery", name: "Lotus 25 (1962–65)", code: "L25", score: 96, price: 170, color: "#166534", accent: "#eab308" },
+      { id: "lotus_49", cat: "car", slot: "livery", name: "Lotus 49 (1967–70)", code: "L49", score: 97, price: 185, color: "#dc2626", accent: "#facc15" },
+      { id: "matra_ms80", cat: "car", slot: "livery", name: "Matra MS80 (1969)", code: "MS80", score: 96, price: 175, color: "#2563eb", accent: "#f8fafc" },
+      { id: "lotus_72", cat: "car", slot: "livery", name: "Lotus 72 (1970–75)", code: "L72", score: 97, price: 190, color: "#18181b", accent: "#eab308" },
+      { id: "tyrrell_p34", cat: "car", slot: "livery", name: "Tyrrell P34 (1976)", code: "P34", score: 95, price: 180, color: "#1d4ed8", accent: "#f8fafc" },
+      { id: "renault_rs01", cat: "car", slot: "livery", name: "Renault RS01 (1977)", code: "RS01", score: 95, price: 170, color: "#facc15", accent: "#111827" },
+      { id: "lotus_78_79", cat: "car", slot: "livery", name: "Lotus 78 & 79 (1977–78)", code: "L79", score: 97, price: 190, color: "#0f172a", accent: "#ca8a04" },
+      { id: "mp4_1", cat: "car", slot: "livery", name: "McLaren MP4/1 (1981)", code: "MP41", score: 96, price: 180, color: "#ef4444", accent: "#f8fafc" },
+      { id: "brabham_bt52", cat: "car", slot: "livery", name: "Brabham BT52 (1983)", code: "BT52", score: 97, price: 190, color: "#1e3a8a", accent: "#f8fafc" },
+      { id: "fw11", cat: "car", slot: "livery", name: "Williams FW11 (1986–87)", code: "FW11", score: 98, price: 200, color: "#facc15", accent: "#2563eb" },
+      { id: "fer_640", cat: "car", slot: "livery", name: "Ferrari 640 (1989)", code: "F640", score: 96, price: 185, color: "#dc2626", accent: "#111827" },
+      { id: "fw15c", cat: "car", slot: "livery", name: "Williams FW15C (1993)", code: "FW15", score: 99, price: 225, color: "#facc15", accent: "#1d4ed8" },
+      { id: "ben_b194_b195", cat: "car", slot: "livery", name: "Benetton B194 & B195 (1994–95)", code: "B195", score: 98, price: 215, color: "#0284c7", accent: "#22c55e" },
+      { id: "fer_f2002_f2004", cat: "car", slot: "livery", name: "Ferrari F2002 & F2004 (2002–04)", code: "F204", score: 100, price: 245, color: "#e10600", accent: "#f8fafc" },
+      { id: "ren_r25_r26", cat: "car", slot: "livery", name: "Renault R25 & R26 (2005–06)", code: "R26", score: 98, price: 210, color: "#0ea5e9", accent: "#facc15" },
+      { id: "brawn_bgp001", cat: "car", slot: "livery", name: "Brawn GP BGP 001 (2009)", code: "BGP1", score: 99, price: 220, color: "#f8fafc", accent: "#a3e635" },
+      { id: "rbr_rb6_rb9", cat: "car", slot: "livery", name: "Red Bull RB6 & RB9 (2010–13)", code: "RB9", score: 99, price: 225, color: "#1e3a8a", accent: "#ef4444" },
+      { id: "mb_w05", cat: "car", slot: "livery", name: "Mercedes F1 W05 (2014)", code: "W05", score: 99, price: 225, color: "#00d2be", accent: "#cbd5e1" },
+      { id: "mb_w07", cat: "car", slot: "livery", name: "Mercedes F1 W07 (2016)", code: "W07", score: 99, price: 230, color: "#00d2be", accent: "#111827" },
+      { id: "mb_w11", cat: "car", slot: "livery", name: "Mercedes F1 W11 (2020)", code: "W11", score: 100, price: 250, color: "#0f172a", accent: "#00d2be" },
+
+      { id: "eng_v12", cat: "engine", slot: "engine", name: "Ferrari Tipo 047 V12", code: "V12", score: 98, price: 175, color: "#dc2626", accent: "#facc15" },
+      { id: "eng_rs27", cat: "engine", slot: "engine", name: "Renault RS27 V8", code: "RS27", score: 97, price: 165, color: "#eab308", accent: "#111827" },
+      { id: "eng_dfv", cat: "engine", slot: "engine", name: "Cosworth DFV V8", code: "DFV", score: 95, price: 140, color: "#2563eb", accent: "#f8fafc" },
+      { id: "eng_ra168", cat: "engine", slot: "engine", name: "Honda RA168E Turbo", code: "RA16", score: 99, price: 195, color: "#f8fafc", accent: "#dc2626" },
+      { id: "eng_tag", cat: "engine", slot: "engine", name: "TAG-Porsche V6 Turbo", code: "TAG", score: 98, price: 185, color: "#f97316", accent: "#111827" },
+      { id: "eng_bmw_m12", cat: "engine", slot: "engine", name: "BMW M12/13 Turbo (1300hp)", code: "M12", score: 99, price: 205, color: "#2563eb", accent: "#f8fafc" },
+      { id: "eng_ren_v10", cat: "engine", slot: "engine", name: "Renault RS9 V10", code: "V10R", score: 98, price: 180, color: "#facc15", accent: "#0284c7" },
+      { id: "eng_merc_eq", cat: "engine", slot: "engine", name: "Mercedes PU106B Hybrid", code: "PU10", score: 99, price: 210, color: "#00d2be", accent: "#0f172a" },
+
+      { id: "todt", cat: "staff", slot: "principal", name: "Jean Todt", code: "TOD", score: 99, price: 195, color: "#dc2626", accent: "#facc15", hair: "#475569", skin: "#e8be9e", glasses: true },
+      { id: "brawn", cat: "staff", slot: "principal", name: "Ross Brawn", code: "BRW", score: 97, price: 170, color: "#a3e635", accent: "#111827", hair: "#94a3b8", skin: "#f0c8a8", glasses: true },
+      { id: "horner", cat: "staff", slot: "principal", name: "Christian Horner", code: "HOR", score: 96, price: 165, color: "#1e41ff", accent: "#f5c542", hair: "#1f2937", skin: "#ecc3a5" },
+      { id: "dennis", cat: "staff", slot: "principal", name: "Ron Dennis", code: "DEN", score: 97, price: 175, color: "#e2e8f0", accent: "#111827", hair: "#64748b", skin: "#f1c7ad" },
+      { id: "chapman", cat: "staff", slot: "principal", name: "Colin Chapman", code: "CHP", score: 98, price: 185, color: "#15803d", accent: "#facc15", hair: "#3f2e21", skin: "#e8be9e", beard: true },
+      { id: "enzo", cat: "staff", slot: "principal", name: "Enzo Ferrari", code: "ENZ", score: 100, price: 230, color: "#dc2626", accent: "#facc15", hair: "#9ca3af", skin: "#e4b494", glasses: true },
+      { id: "pit_fer04", cat: "staff", slot: "pitstops", name: "Pit Crew Ferrari 2004", code: "P04", score: 98, price: 175, color: "#e10600", accent: "#f8fafc" },
+      { id: "pit_rbr", cat: "staff", slot: "pitstops", name: "Pit Crew Red Bull (1.8s)", code: "RBR", score: 99, price: 185, color: "#1e41ff", accent: "#f5c542" },
+      { id: "pit_mcl24", cat: "staff", slot: "pitstops", name: "Pit Crew McLaren Papaya", code: "MCL", score: 97, price: 170, color: "#ff8700", accent: "#111827" },
+      { id: "relic_n1", cat: "staff", slot: "relic", name: "Historic #1 Plate", code: "N°1", score: 96, price: 120, color: "#f59e0b", accent: "#fef08a" },
+
+      { id: "hockenheim", cat: "track", slot: "circuit", name: "Hockenheimring Classic", laps: 45, code: "HOC", score: 96, price: 130, sec: "S1 Stadium · S2 Forest · S3 Parabolica", path: "M6 25 L36 10 L56 10 L44 19 L54 25 L14 25 Z", chicane: "M34 15 L40 18" },
+      { id: "nurburgring", cat: "track", slot: "circuit", name: "Nurburgring GP", laps: 60, code: "NUR", score: 98, price: 155, sec: "S1 Veedol · S2 Schumacher · S3 Coca-Cola", path: "M8 22 C14 7, 28 24, 38 11 L55 15 L47 26 L18 26 Z", chicane: "M24 16 L29 19" },
+      { id: "sepang", cat: "track", slot: "circuit", name: "Sepang (Malaysia)", laps: 56, code: "SEP", score: 96, price: 135, sec: "S1 Hairpin · S2 Back Straight · S3 Final", path: "M10 24 L26 8 L54 11 L46 21 L28 19 L18 26 Z", chicane: "M34 15 L40 17" },
+      { id: "istanbul", cat: "track", slot: "circuit", name: "Istanbul Park (T8)", laps: 58, code: "IST", score: 97, price: 145, sec: "S1 T1-T7 · S2 Quad Apex · S3 Back", path: "M9 20 C20 6, 42 6, 54 18 L38 26 L18 25 Z", chicane: "M25 11 C31 7, 37 12, 42 10" },
+      { id: "imola", cat: "track", slot: "circuit", name: "Imola (Autodromo)", laps: 63, code: "IMO", score: 96, price: 135, sec: "S1 Tamburello · S2 Acque · S3 Rivazza", path: "M8 20 L24 9 L48 11 L54 23 L26 26 Z", chicane: "M18 14 L23 17" },
+      { id: "kyalami", cat: "track", slot: "circuit", name: "Kyalami Classic", laps: 77, code: "KYA", score: 95, price: 130, sec: "S1 Crowthorne · S2 Leeukop · S3 Sunset", path: "M10 23 L26 10 L52 12 L46 24 L18 25 Z", chicane: "M32 14 L38 17" },
+      { id: "fuji", cat: "track", slot: "circuit", name: "Fuji Speedway", laps: 66, code: "FUJ", score: 96, price: 140, sec: "S1 T1 · S2 Coca-Cola · S3 Panasonic", path: "M8 24 L54 24 L48 10 L20 12 Z", chicane: "M36 24 L41 20 L45 24" }
+    ];
+
+    const TEAMS_2026 = [
+      { code: "MCL", name: "McLaren", base: 94, color: "#ff8700", accent: "#111" },
+      { code: "FER", name: "Ferrari", base: 93, color: "#e10600", accent: "#f5c542" },
+      { code: "RBR", name: "Red Bull Racing", base: 92, color: "#1e41ff", accent: "#f5c542" },
+      { code: "MER", name: "Mercedes", base: 91, color: "#00d2be", accent: "#111" },
+      { code: "AST", name: "Aston Martin", base: 88, color: "#006f62", accent: "#cedc00" },
+      { code: "WIL", name: "Williams", base: 85, color: "#005aff", accent: "#38bdf8" },
+      { code: "VCB", name: "Racing Bulls (VCARB)", base: 76, color: "#2563eb", accent: "#fff" },
+      { code: "AUD", name: "Audi F1", base: 78, color: "#dc2626", accent: "#111" },
+      { code: "ALP", name: "Alpine", base: 72, color: "#0090ff", accent: "#ff5ca8" },
+      { code: "HAA", name: "Haas F1", base: 70, color: "#334155", accent: "#e10600" },
+      { code: "CAD", name: "Cadillac F1", base: 68, color: "#0f172a", accent: "#e2e8f0" }
+    ];
+
+    const ENGINE_MANUFACTURERS = [
+      { name: "Mercedes AMG", team: "MER", score: 94, color: "#00d2be", accent: "#111" },
+      { name: "Ferrari", team: "FER", score: 92, color: "#e10600", accent: "#f5c542" },
+      { name: "Honda", team: "HON", score: 90, color: "#f8fafc", accent: "#e10600" },
+      { name: "Red Bull Ford", team: "RBF", score: 89, color: "#1e41ff", accent: "#f5c542" },
+      { name: "Audi 2026", team: "AUD", score: 77, color: "#dc2626", accent: "#111" },
+      { name: "Alpine", team: "ALP", score: 70, color: "#0284c7", accent: "#f472b6" },
+      { name: "Cadillac", team: "CAD", score: 64, color: "#334155", accent: "#e2e8f0" }
+    ];
+
+    const PRINCIPALS_2026 = [
+      { name: "Andrea Stella", team: "MCL", score: 94, color: "#ff8700", accent: "#111", hair: "#1f2937", skin: "#e5b899", beard: true },
+      { name: "Frederic Vasseur", team: "FER", score: 93, color: "#e10600", accent: "#f5c542", hair: "#64748b", skin: "#f1c7ad", beard: false },
+      { name: "Toto Wolff", team: "MER", score: 93, color: "#00d2be", accent: "#111", hair: "#334155", skin: "#e8be9e", beard: false },
+      { name: "Adrian Newey", team: "AST", score: 95, color: "#006f62", accent: "#cedc00", hair: "#6b7280", skin: "#f2cbb0", glasses: true },
+      { name: "Laurent Mekies", team: "RBR", score: 88, color: "#1e41ff", accent: "#e10600", hair: "#3f2e21", skin: "#e8be9e", beard: true },
+      { name: "Ayao Komatsu", team: "HAA", score: 70, color: "#334155", accent: "#e10600", hair: "#111827", skin: "#d9a782", beard: false },
+      { name: "Alan Permane", team: "VCB", score: 72, color: "#2563eb", accent: "#fff", hair: "#9ca3af", skin: "#ecc3a5", beard: false },
+      { name: "Flavio Briatore", team: "ALP", score: 74, color: "#0284c7", accent: "#f472b6", hair: "#111827", skin: "#d79f78", beard: false, bald: true },
+      { name: "James Vowles", team: "WIL", score: 84, color: "#005aff", accent: "#fff", hair: "#4b5563", skin: "#e9c0a2", beard: true },
+      { name: "Jonathan Wheatley", team: "AUD", score: 79, color: "#dc2626", accent: "#111", hair: "#52525b", skin: "#efc7aa", beard: false },
+      { name: "Graeme Lowdon", team: "CAD", score: 66, color: "#475569", accent: "#e2e8f0", hair: "#6b7280", skin: "#e7be9f", beard: true }
+    ];
+
+    const GRID_22_DRIVERS = [
+      { name: "Max Verstappen", tag: "VER", team: "RBR", num: "3", score: 95, color: "#1e41ff", accent: "#f5c542", hair: "#b45309", skin: "#f0c8a8" },
+      { name: "Isack Hadjar", tag: "HAD", team: "RBR", num: "6", score: 86, color: "#1e41ff", accent: "#f5c542", hair: "#111827", skin: "#8d5524" },
+      { name: "Charles Leclerc", tag: "LEC", team: "FER", num: "16", score: 93, color: "#e10600", accent: "#fff", hair: "#292524", skin: "#e8be9e" },
+      { name: "Lewis Hamilton", tag: "HAM", team: "FER", num: "44", score: 94, color: "#e10600", accent: "#f5c542", hair: "#18181b", skin: "#7c4a27" },
+      { name: "Lando Norris", tag: "NOR", team: "MCL", num: "1", score: 94, color: "#ff8700", accent: "#111", hair: "#5c4033", skin: "#f2cbb0" },
+      { name: "Oscar Piastri", tag: "PIA", team: "MCL", num: "81", score: 92, color: "#ff8700", accent: "#111", hair: "#3f2e21", skin: "#ecc3a5" },
+      { name: "George Russell", tag: "RUS", team: "MER", num: "63", score: 92, color: "#00d2be", accent: "#111", hair: "#78553a", skin: "#f2cbb0" },
+      { name: "Kimi Antonelli", tag: "ANT", team: "MER", num: "12", score: 95, color: "#00d2be", accent: "#111", hair: "#1f2937", skin: "#e8be9e" },
+      { name: "Fernando Alonso", tag: "ALO", team: "AST", num: "14", score: 89, color: "#006f62", accent: "#cedc00", hair: "#1c1917", skin: "#d9a782" },
+      { name: "Lance Stroll", tag: "STR", team: "AST", num: "18", score: 70, color: "#006f62", accent: "#cedc00", hair: "#4b382a", skin: "#f0c8a8" },
+      { name: "Carlos Sainz", tag: "SAI", team: "WIL", num: "55", score: 88, color: "#005aff", accent: "#fff", hair: "#27272a", skin: "#e4b494" },
+      { name: "Alex Albon", tag: "ALB", team: "WIL", num: "23", score: 83, color: "#005aff", accent: "#38bdf8", hair: "#18181b", skin: "#c68b59" },
+      { name: "Liam Lawson", tag: "LAW", team: "VCB", num: "30", score: 76, color: "#2563eb", accent: "#fff", hair: "#92400e", skin: "#f1c7ad" },
+      { name: "Arvid Lindblad", tag: "LIN", team: "VCB", num: "41", score: 72, color: "#1d4ed8", accent: "#fff", hair: "#3f2e21", skin: "#e8be9e" },
+      { name: "Nico Hulkenberg", tag: "HUL", team: "AUD", num: "27", score: 78, color: "#dc2626", accent: "#111", hair: "#713f12", skin: "#f2cbb0" },
+      { name: "Gabriel Bortoleto", tag: "BOR", team: "AUD", num: "5", score: 73, color: "#ef4444", accent: "#111", hair: "#1f2937", skin: "#e2b291" },
+      { name: "Pierre Gasly", tag: "GAS", team: "ALP", num: "10", score: 77, color: "#0090ff", accent: "#ff5ca8", hair: "#292524", skin: "#e8be9e" },
+      { name: "Franco Colapinto", tag: "COL", team: "ALP", num: "43", score: 71, color: "#0284c7", accent: "#f472b6", hair: "#3f2e21", skin: "#e4b494" },
+      { name: "Esteban Ocon", tag: "OCO", team: "HAA", num: "31", score: 75, color: "#e2e8f0", accent: "#e10600", hair: "#451a03", skin: "#ecc3a5" },
+      { name: "Oliver Bearman", tag: "BEA", team: "HAA", num: "87", score: 74, color: "#cbd5e1", accent: "#111", hair: "#78350f", skin: "#f2cbb0" },
+      { name: "Sergio Perez", tag: "PER", team: "CAD", num: "11", score: 74, color: "#334155", accent: "#e2e8f0", hair: "#18181b", skin: "#d29d76" },
+      { name: "Valtteri Bottas", tag: "BOT", team: "CAD", num: "77", score: 73, color: "#475569", accent: "#38bdf8", hair: "#78553a", skin: "#f1c7ad" }
+    ];
+
+    const POOL = {
+      driver1: GRID_22_DRIVERS,
+      driver2: GRID_22_DRIVERS,
+      principal: PRINCIPALS_2026,
+      engine: ENGINE_MANUFACTURERS,
+      livery: TEAMS_2026.map(t => ({ name: t.name, team: t.code, score: t.base, color: t.color, accent: t.accent })),
+      pitstops: TEAMS_2026.map(t => ({ name: t.name, team: t.code, score: t.base, color: t.color, accent: t.accent }))
     };
 
-    const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const getTrack = (id) => CIRCUITS.find(t => t.id === id) || CIRCUITS[0];
+    const TOP_SLOTS = [
+      { key: "driver1", label: "Driver 1", kind: "person" },
+      { key: "driver2", label: "Driver 2", kind: "person" },
+      { key: "principal", label: "Team Principal", kind: "principal" },
+      { key: "engine", label: "Engine", kind: "logo" }
+    ];
+    const BOTTOM_SLOTS = [
+      { key: "livery", label: "Livery", kind: "car" },
+      { key: "pitstops", label: "Pit Stops", kind: "logo" }
+    ];
+    const ALL_SLOTS = [...TOP_SLOTS, ...BOTTOM_SLOTS];
 
-    function rarity(ovr) {
-      if (ovr > 90) return { key: "icon", label: "ICON" };
-      if (ovr > 80) return { key: "gold", label: "GOLD" };
-      if (ovr > 70) return { key: "silver", label: "SILVER" };
-      return { key: "bronze", label: "BRONZE" };
+    const state = {
+      circuits: [],
+      results: [null, null, null],
+      picks: {},
+      locked: {},
+      mode: "spin",
+      timer: null,
+      credits: 0,
+      owned: new Set(),
+      equippedSlots: { driver1: null, driver2: null },
+      heritageOwned: new Set(),
+      heritageEquipped: {},
+      heritageFilter: "all",
+      reserveOwned: new Set(),
+      reserveSlots: { driver1: null, driver2: null }
+    };
+
+    let bgCamStream = null, camFacing = "user";
+    const toggleCamBtn = document.getElementById("toggleCamBtn");
+    const flipCamBtn = document.getElementById("flipCamBtn");
+    const bgCamVideo = document.getElementById("bgCamVideo");
+
+    function stopBgCam() {
+      if (bgCamStream) { bgCamStream.getTracks().forEach(t => t.stop()); bgCamStream = null; }
+      bgCamVideo.srcObject = null;
+      document.body.classList.remove("cam-active");
+      toggleCamBtn.classList.remove("on");
+      toggleCamBtn.textContent = "📷 Cam";
+      flipCamBtn.style.display = "none";
     }
-
-    function save() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify({
-          credits: state.credits, raceSec: state.raceSec, ownedTracks: state.ownedTracks,
-          circuits: state.circuits, ownedHeritage: state.ownedHeritage, unlockedReserves: state.unlockedReserves,
-          unlockedIcons: [...state.unlockedIcons], locked: state.locked, cards: state.cards
-        }));
-      } catch {}
+    async function startBgCam(facing) {
+      if (!navigator.mediaDevices?.getUserMedia) return;
+      if (bgCamStream) bgCamStream.getTracks().forEach(t => t.stop());
+      bgCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing } }, audio: false });
+      camFacing = facing;
+      bgCamVideo.classList.toggle("mirror", facing === "user");
+      bgCamVideo.srcObject = bgCamStream;
+      document.body.classList.add("cam-active");
+      toggleCamBtn.classList.add("on");
+      toggleCamBtn.textContent = "📷 ON";
+      flipCamBtn.style.display = "inline-block";
     }
+    toggleCamBtn.addEventListener("click", async () => {
+      if (bgCamStream) { stopBgCam(); return; }
+      try { await startBgCam(camFacing); } catch { stopBgCam(); }
+    });
+    flipCamBtn.addEventListener("click", async () => {
+      try { await startBgCam(camFacing === "user" ? "environment" : "user"); } catch {}
+    });
 
-    function load() {
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return false;
-        const d = JSON.parse(raw);
-        Object.assign(state, {
-          credits: d.credits ?? 400, raceSec: d.raceSec ?? 12,
-          ownedTracks: d.ownedTracks || ["zandvoort", "suzuka", "austin"],
-          circuits: d.circuits || ["zandvoort", "suzuka", "austin"],
-          ownedHeritage: d.ownedHeritage || [], unlockedReserves: d.unlockedReserves || [],
-          locked: { ...state.locked, ...(d.locked || {}) }, cards: d.cards || {}
-        });
-        state.unlockedIcons = new Set(d.unlockedIcons || []);
-        return Object.keys(state.cards).length === 6;
-      } catch { return false; }
-    }
+    window.addEventListener("pagehide", () => { stopBgCam(); wipeSessionStorage(); });
 
-    function rollRole(role, excludeName = null) {
-      const iconPool = ICONS.filter(i => i.role === role && i.name !== excludeName);
-      if (iconPool.length && Math.random() < 0.22) {
-        const ic = pick(iconPool);
-        return { ...ic };
-      }
-      const ovr = rand(58, 90);
-      if (role === "d1" || role === "d2") {
-        const pool = DRIVERS.filter(d => d[0] !== excludeName);
-        const [name, num, suit, code] = pick(pool.length ? pool : DRIVERS);
-        return { id: `d_${name}`, name, role, ovr, num, suit, code };
-      }
-      if (role === "principal") { const [name, suit, code] = pick(PRINCIPALS); return { id: `p_${name}`, name, role, ovr, num: 0, suit, code }; }
-      if (role === "engine")    { const [name, suit, code] = pick(ENGINES);    return { id: `e_${name}`, name, role, ovr, num: 0, suit, code }; }
-      if (role === "livery")    { const [name, suit, code] = pick(LIVERIES);    return { id: `l_${name}`, name, role, ovr, num: 0, suit, code }; }
-      const [name, suit, code] = pick(PITS);
-      return { id: `pit_${name}`, name, role, ovr, num: 0, suit, code };
-    }
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const getRarity = (s) => s > 95 ? { cls: "rarity-ruby", label: "RUBY" } : s > 85 ? { cls: "rarity-gold", label: "GOLD" } : s > 70 ? { cls: "rarity-silver", label: "SILVER" } : { cls: "rarity-bronze", label: "BRONZE" };
 
-    function generateDraft() {
-      ["d1", "d2", "principal", "engine", "livery", "pitstop"].forEach(r => {
-        if (!state.locked[r] || !state.cards[r]) {
-          state.cards[r] = rollRole(r, r === "d2" ? state.cards.d1?.name : null);
+    function applyEquippedGear() {
+      ["driver1", "driver2"].forEach(slotKey => {
+        const iconId = state.equippedSlots[slotKey];
+        const resId = state.reserveSlots[slotKey];
+        const icon = ICON_SHOP.find(i => i.id === iconId);
+        const res = RESERVE_SHOP.find(r => r.id === resId);
+        if (icon) {
+          state.picks[slotKey] = { name: icon.name, tag: icon.code, team: icon.code, num: icon.num, score: icon.score, color: icon.color, accent: icon.accent, hair: "#1f2937", skin: "#e8be9e", isIcon: true };
+          state.locked[slotKey] = true;
+        } else if (res) {
+          state.picks[slotKey] = { name: res.name, tag: res.num, team: res.team, num: res.num, score: res.score, color: res.color, accent: res.accent, hair: "#3f2e21", skin: "#e8be9e", isReserve: true };
+          state.locked[slotKey] = true;
         }
-        if (state.cards[r].id?.startsWith("ic_")) state.unlockedIcons.add(state.cards[r].id);
       });
-      if (state.cards.d1 && state.cards.d2 && state.cards.d1.name === state.cards.d2.name && !state.locked.d2) {
-        state.cards.d2 = rollRole("d2", state.cards.d1.name);
+
+      ["livery", "principal", "engine", "pitstops"].forEach(slotKey => {
+        const hId = state.heritageEquipped[slotKey];
+        const item = HERITAGE_SHOP.find(h => h.id === hId);
+        if (item) {
+          state.picks[slotKey] = { ...item, team: item.code || "HER", tag: item.code, isHeritage: true };
+          state.locked[slotKey] = true;
+        }
+      });
+      const hTrack = HERITAGE_SHOP.find(h => h.id === state.heritageEquipped.circuit);
+      if (hTrack && state.circuits.length) {
+        state.circuits[0] = { name: hTrack.name, laps: hTrack.laps || 56, sec: hTrack.sec, path: hTrack.path, chicane: hTrack.chicane, isClassic: true };
       }
     }
 
-    function artSvg(role, c) {
-      if (!c) return "";
-      if (role === "d1" || role === "d2" || role === "principal") {
-        return `<svg class="art-svg" viewBox="0 0 100 54">
-          <circle cx="50" cy="18" r="11" fill="#f1c27d"/>
-          <path d="M26 52 C30 34, 70 34, 74 52 Z" fill="${c.suit}"/>
-          <path d="M39 14 C41 6, 59 6, 61 14 Z" fill="#0f172a"/>
-        </svg>`;
+    function build22Drivers() {
+      const d1 = state.picks.driver1;
+      const d2 = state.picks.driver2;
+      const myTeamCode = state.picks.livery?.team || "HER";
+      const mineByName = new Map();
+      [d1, d2].forEach((drv, i) => {
+        if (drv?.name) {
+          mineByName.set(drv.name, {
+            ...drv,
+            team: state.picks.livery?.isHeritage ? myTeamCode : (drv.team || myTeamCode),
+            tag: drv.tag || drv.name.slice(0, 3).toUpperCase(),
+            isMine: true,
+            mineSlot: i === 0 ? "D1" : "D2"
+          });
+        }
+      });
+
+      const grid = GRID_22_DRIVERS.map((drv, idx) => {
+        const override = mineByName.get(drv.name);
+        if (override) {
+          mineByName.delete(drv.name);
+          return { ...drv, ...override, isMine: true };
+        }
+        return { ...drv, isMine: false, slotIdx: idx };
+      });
+
+      const leftovers = [...mineByName.values()];
+      for (let k = 0; k < leftovers.length; k++) {
+        grid[grid.length - 1 - k] = { ...leftovers[k], isMine: true };
       }
-      if (role === "engine" || role === "pitstop") {
-        return `<svg class="art-svg" viewBox="0 0 110 54">
-          <rect x="6" y="10" width="98" height="34" rx="8" fill="#1e293b"/>
-          <circle cx="26" cy="27" r="10" fill="none" stroke="${c.suit}" stroke-width="4"/>
-          <text x="68" y="33" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">${c.code}</text>
-        </svg>`;
-      }
-      return `<svg class="art-svg" viewBox="0 0 120 54">
-        <path d="M12 40 L30 24 L76 22 L106 32 L112 40 Z" fill="${c.suit}"/>
-        <circle cx="32" cy="41" r="7" fill="#0f172a"/>
-        <circle cx="94" cy="41" r="7" fill="#0f172a"/>
+      return grid;
+    }
+
+    function renderPrincipalSvg(item) {
+      const skin = item.skin || "#e8be9e";
+      const hair = item.hair || "#334155";
+      const hairLayer = item.bald
+        ? `<ellipse cx="45" cy="14" rx="11" ry="3" fill="${hair}" opacity="0.35"/>`
+        : `<path d="M31 23 C31 10, 59 10, 59 23 C56 16, 34 16, 31 23 Z" fill="${hair}"/>`;
+      const beardLayer = item.beard
+        ? `<path d="M35 28 C36 38, 54 38, 55 28 C51 33, 39 33, 35 28 Z" fill="${hair}" opacity="0.85"/>`
+        : "";
+      const glassesLayer = item.glasses
+        ? `<rect x="35" y="21" width="9" height="5" rx="1.5" fill="none" stroke="#0f172a" stroke-width="1.6"/><rect x="46" y="21" width="9" height="5" rx="1.5" fill="none" stroke="#0f172a" stroke-width="1.6"/><line x1="44" y1="23.5" x2="46" y2="23.5" stroke="#0f172a" stroke-width="1.5"/>`
+        : "";
+      return `<svg viewBox="0 0 90 76" width="100%" height="100%">
+        <rect width="90" height="76" fill="#eef2ff"/>
+        <circle cx="45" cy="25" r="13" fill="${skin}"/>
+        ${hairLayer}
+        <circle cx="40" cy="23.5" r="1.4" fill="#0f172a"/>
+        <circle cx="50" cy="23.5" r="1.4" fill="#0f172a"/>
+        ${glassesLayer}
+        ${beardLayer}
+        <path d="M18 76 C18 48, 72 48, 72 76 Z" fill="${item.color}"/>
+        <rect x="36" y="48" width="18" height="6" rx="2" fill="${item.accent}"/>
       </svg>`;
     }
 
-    function slotHtml(role, label) {
-      const c = state.cards[role];
-      const rar = c ? rarity(c.ovr) : { key: "silver", label: "--" };
-      return `
-        <div class="slot">
-          <div class="slot-title">${label}</div>
-          <div class="slot-sub">${c ? c.name : ""}</div>
-          <div class="card rar-${rar.key} ${state.locked[role] ? "locked" : ""}" data-role="${role}">
-            <div class="card-top">
-              <span class="ovr">${c ? c.ovr : "--"}</span>
-              ${c && c.num ? `<span class="num-badge">${c.num}</span>` : ""}
-            </div>
-            ${artSvg(role, c)}
-            <div class="rar-tag">${state.locked[role] ? "LOCKED" : rar.label}</div>
-          </div>
-        </div>
-      `;
+    function renderLegendSvg(icon) {
+      return `<svg viewBox="0 0 60 60" width="100%" height="100%"><rect width="60" height="60" fill="#101726"/><circle cx="30" cy="22" r="10" fill="#e8be9e"/><path d="M12 60 C12 38, 48 38, 48 60 Z" fill="${icon.color}"/><rect x="8" y="4" width="44" height="10" rx="4" fill="${icon.accent}"/><text x="30" y="12" text-anchor="middle" fill="#111" font-size="7.5" font-weight="900">${icon.code}</text></svg>`;
     }
 
-    function renderCards() {
-      document.getElementById("row4").innerHTML =
-        slotHtml("d1", "Driver 1") + slotHtml("d2", "Driver 2") +
-        slotHtml("principal", "Team Principal") + slotHtml("engine", "Engine");
-      document.getElementById("row2").innerHTML =
-        slotHtml("livery", "Livery") + slotHtml("pitstop", "Pit Stops");
+    function renderHeritageSvg(item) {
+      if (item.cat === "track") {
+        return `<svg viewBox="0 0 64 34" width="100%" height="100%"><rect width="64" height="34" fill="#fef3c7"/><path d="${item.path}" fill="none" stroke="#92400e" stroke-width="2.8"/></svg>`;
+      }
+      if (item.slot === "principal") return renderPrincipalSvg(item);
+      return `<svg viewBox="0 0 180 62" width="100%" height="100%"><rect width="180" height="62" fill="#0f172a"/><path d="M12 42 L42 29 L104 24 L156 32 L170 44 L14 44 Z" fill="${item.color}"/><rect x="48" y="34" width="76" height="4" rx="2" fill="${item.accent}"/></svg>`;
+    }
 
-      document.querySelectorAll(".card").forEach(el => {
-        el.addEventListener("click", () => {
-          const r = el.dataset.role;
-          state.locked[r] = !state.locked[r];
-          save(); render();
+    function renderArt(kind, item) {
+      if (kind === "principal") return renderPrincipalSvg(item);
+      if (kind === "person") {
+        const skin = item.skin || "#e8be9e";
+        const hair = item.hair || "#27272a";
+        const numBadge = item.num ? `<rect x="62" y="6" width="22" height="16" rx="4" fill="#0f172a"/><text x="73" y="18" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">${item.num}</text>` : "";
+        return `<svg viewBox="0 0 90 76" width="100%" height="100%"><rect width="90" height="76" fill="#f1f5f9"/><circle cx="45" cy="24" r="13" fill="${skin}"/><path d="M32 22 C32 10, 58 10, 58 22 Z" fill="${hair}"/><path d="M18 76 C18 48, 72 48, 72 76 Z" fill="${item.color}"/><path d="M32 56 L45 68 L58 56" fill="none" stroke="${item.accent}" stroke-width="3.5"/>${numBadge}</svg>`;
+      }
+      if (kind === "car") {
+        return `<svg viewBox="0 0 180 62" width="100%" height="100%"><rect width="180" height="62" fill="#f8fafc"/><path d="M12 42 L42 29 L104 24 L156 32 L170 44 L14 44 Z" fill="${item.color}"/><rect x="48" y="34" width="76" height="4" rx="2" fill="${item.accent}"/></svg>`;
+      }
+      return `<svg viewBox="0 0 150 64" width="100%" height="100%"><rect x="6" y="8" width="138" height="48" rx="8" fill="#0f172a"/><circle cx="36" cy="32" r="14" fill="${item.color}" stroke="${item.accent}" stroke-width="2.5"/><text x="96" y="39" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">${item.team}</text></svg>`;
+    }
+
+    function renderEconomyBar() {
+      document.getElementById("creditsPill").textContent = `${state.credits} CR`;
+      const d1Eq = ICON_SHOP.find(i => i.id === state.equippedSlots.driver1)?.code || RESERVE_SHOP.find(r => r.id === state.reserveSlots.driver1)?.num;
+      const d2Eq = ICON_SHOP.find(i => i.id === state.equippedSlots.driver2)?.code || RESERVE_SHOP.find(r => r.id === state.reserveSlots.driver2)?.num;
+      const parts = [d1Eq ? `D1:${d1Eq}` : null, d2Eq ? `D2:${d2Eq}` : null].filter(Boolean);
+      const hCount = Object.keys(state.heritageEquipped).length;
+      document.getElementById("equippedChip").textContent = parts.length ? `★ ${parts.join(" · ")}` : hCount ? `🏛️ ${hCount} gear` : "Icons: None";
+    }
+
+    function assignIconSlot(iconId, slotKey) {
+      if (state.equippedSlots[slotKey] === iconId) {
+        state.equippedSlots[slotKey] = null;
+        state.locked[slotKey] = false;
+        state.picks[slotKey] = pickRandom(GRID_22_DRIVERS);
+      } else {
+        const other = slotKey === "driver1" ? "driver2" : "driver1";
+        if (state.equippedSlots[other] === iconId) state.equippedSlots[other] = null;
+        state.reserveSlots[slotKey] = null;
+        state.equippedSlots[slotKey] = iconId;
+        applyEquippedGear();
+      }
+      renderAllShops();
+      render();
+    }
+
+    function renderIconsShop() {
+      const list = document.getElementById("iconsList");
+      list.innerHTML = ICON_SHOP.map(icon => {
+        const owned = state.owned.has(icon.id);
+        const inD1 = state.equippedSlots.driver1 === icon.id;
+        const inD2 = state.equippedSlots.driver2 === icon.id;
+        let actions = "";
+        if (!owned) {
+          actions = `<button class="shop-btn buy" data-buy-icon="${icon.id}" ${state.credits >= icon.price ? "" : "disabled"}>${icon.price} CR</button>`;
+        } else {
+          actions = `
+            <button class="shop-btn ${inD1 ? "equipped" : "equip"}" data-eq-icon="${icon.id}" data-slot="driver1">${inD1 ? "D1 ✓" : "Set D1"}</button>
+            <button class="shop-btn ${inD2 ? "equipped" : "equip-alt"}" data-eq-icon="${icon.id}" data-slot="driver2">${inD2 ? "D2 ✓" : "Set D2"}</button>
+          `;
+        }
+        return `<div class="shop-card ${(inD1 || inD2) ? "equipped" : ""}"><div class="shop-avatar">${renderLegendSvg(icon)}</div><div><div class="shop-name">${icon.name}</div><div class="shop-meta">RUBY · ${icon.score} OVR · ${icon.era}</div></div><div class="shop-actions">${actions}</div></div>`;
+      }).join("");
+
+      list.querySelectorAll("[data-buy-icon]").forEach(b => b.addEventListener("click", () => {
+        const icon = ICON_SHOP.find(i => i.id === b.dataset.buyIcon);
+        if (!icon || state.owned.has(icon.id) || state.credits < icon.price) return;
+        state.credits -= icon.price;
+        state.owned.add(icon.id);
+        const targetSlot = !state.equippedSlots.driver1 ? "driver1" : (!state.equippedSlots.driver2 ? "driver2" : "driver1");
+        assignIconSlot(icon.id, targetSlot);
+      }));
+      list.querySelectorAll("[data-eq-icon]").forEach(b => b.addEventListener("click", () => {
+        assignIconSlot(b.dataset.eqIcon, b.dataset.slot);
+      }));
+    }
+
+    function renderHeritageShop() {
+      const list = document.getElementById("heritageList");
+      const items = HERITAGE_SHOP.filter(h => state.heritageFilter === "all" || h.cat === state.heritageFilter);
+      list.innerHTML = items.map(item => {
+        const owned = state.heritageOwned.has(item.id);
+        const equipped = state.heritageEquipped[item.slot] === item.id;
+        let btn = `<button class="shop-btn buy" data-buy-h="${item.id}" ${state.credits >= item.price ? "" : "disabled"}>${item.price} CR</button>`;
+        if (equipped) btn = `<button class="shop-btn equipped" data-eq-h="${item.id}">Equipped</button>`;
+        else if (owned) btn = `<button class="shop-btn equip" data-eq-h="${item.id}">Equip</button>`;
+        return `<div class="shop-card ${equipped ? "equipped" : ""}"><div class="shop-avatar">${renderHeritageSvg(item)}</div><div><div class="shop-name">${item.name}</div><div class="shop-meta">${item.slot.toUpperCase()} · ${item.score} OVR</div></div><div class="shop-actions">${btn}</div></div>`;
+      }).join("");
+      list.querySelectorAll("[data-buy-h]").forEach(b => b.addEventListener("click", () => {
+        const item = HERITAGE_SHOP.find(h => h.id === b.dataset.buyH);
+        if (!item || state.heritageOwned.has(item.id) || state.credits < item.price) return;
+        state.credits -= item.price; state.heritageOwned.add(item.id); state.heritageEquipped[item.slot] = item.id;
+        applyEquippedGear(); renderAllShops(); render();
+      }));
+      list.querySelectorAll("[data-eq-h]").forEach(b => b.addEventListener("click", () => {
+        const item = HERITAGE_SHOP.find(h => h.id === b.dataset.eqH);
+        if (!item) return;
+        if (state.heritageEquipped[item.slot] === item.id) {
+          delete state.heritageEquipped[item.slot];
+          if (item.slot === "circuit") rollCircuits();
+          else if (item.slot !== "relic") { state.locked[item.slot] = false; state.picks[item.slot] = pickRandom(POOL[item.slot]); }
+        } else { state.heritageEquipped[item.slot] = item.id; applyEquippedGear(); }
+        renderAllShops(); render();
+      }));
+    }
+
+    function renderReservesShop() {
+      const list = document.getElementById("reservesList");
+      list.innerHTML = RESERVE_SHOP.map(r => {
+        const owned = state.reserveOwned.has(r.id);
+        const inD1 = state.reserveSlots.driver1 === r.id;
+        const inD2 = state.reserveSlots.driver2 === r.id;
+        let actions = "";
+        if (!owned) {
+          actions = `<button class="shop-btn buy" data-buy-r="${r.id}" ${state.credits >= r.price ? "" : "disabled"}>${r.price} CR</button>`;
+        } else {
+          actions = `
+            <button class="shop-btn ${inD1 ? "equipped" : "equip"}" data-eq-r="${r.id}" data-slot="driver1">${inD1 ? "D1 ✓" : "Set D1"}</button>
+            <button class="shop-btn ${inD2 ? "equipped" : "equip-alt"}" data-eq-r="${r.id}" data-slot="driver2">${inD2 ? "D2 ✓" : "Set D2"}</button>
+          `;
+        }
+        return `<div class="shop-card ${(inD1 || inD2) ? "equipped" : ""}"><div class="shop-avatar">${renderArt("person", r)}</div><div><div class="shop-name">${r.name}</div><div class="shop-meta">${r.score} OVR · #${r.num}</div></div><div class="shop-actions">${actions}</div></div>`;
+      }).join("");
+      list.querySelectorAll("[data-buy-r]").forEach(b => b.addEventListener("click", () => {
+        const r = RESERVE_SHOP.find(x => x.id === b.dataset.buyR);
+        if (!r || state.reserveOwned.has(r.id) || state.credits < r.price) return;
+        state.credits -= r.price; state.reserveOwned.add(r.id);
+        const slot = !state.reserveSlots.driver2 ? "driver2" : "driver1";
+        state.equippedSlots[slot] = null; state.reserveSlots[slot] = r.id;
+        applyEquippedGear(); renderAllShops(); render();
+      }));
+      list.querySelectorAll("[data-eq-r]").forEach(b => b.addEventListener("click", () => {
+        const id = b.dataset.eqR, slot = b.dataset.slot;
+        if (state.reserveSlots[slot] === id) {
+          state.reserveSlots[slot] = null; state.locked[slot] = false; state.picks[slot] = pickRandom(GRID_22_DRIVERS);
+        } else {
+          state.equippedSlots[slot] = null; state.reserveSlots[slot] = id; applyEquippedGear();
+        }
+        renderAllShops(); render();
+      }));
+    }
+
+    function renderAllShops() { renderEconomyBar(); renderIconsShop(); renderHeritageShop(); renderReservesShop(); }
+
+    function rollCircuits() {
+      state.circuits = [...CIRCUITS].sort(() => Math.random() - 0.5).slice(0, 3);
+      state.results = [null, null, null];
+      applyEquippedGear();
+      document.getElementById("standingsPanel").className = "standings-panel";
+      render();
+    }
+
+    function startSpin() {
+      clearInterval(state.timer);
+      state.mode = "spin";
+      applyEquippedGear();
+      state.timer = setInterval(() => {
+        ALL_SLOTS.forEach(s => { if (!state.locked[s.key]) state.picks[s.key] = pickRandom(POOL[s.key]); });
+        render();
+      }, 105);
+      render();
+    }
+
+    function startGame() {
+      clearInterval(state.timer);
+      ALL_SLOTS.forEach(s => { state.locked[s.key] = false; state.picks[s.key] = pickRandom(POOL[s.key]); });
+      rollCircuits();
+      applyEquippedGear();
+      document.getElementById("ratingBtn").textContent = "Rating: live...";
+      startSpin();
+    }
+
+    function onStop() {
+      if (state.mode !== "spin") return;
+      clearInterval(state.timer);
+      state.mode = "pick";
+      render();
+    }
+
+    function onCardClick(key) {
+      if (state.mode !== "pick" || state.locked[key]) return;
+      state.locked[key] = true;
+      if (ALL_SLOTS.every(s => state.locked[s.key])) runAnimatedSeason();
+      else startSpin();
+    }
+
+    let raceRaf = null, pitQueue = { D1: 0, D2: 0 }, skipCurrentPhase = null;
+    const raceModal = document.getElementById("raceModal");
+    const raceCanvas = document.getElementById("raceCanvas");
+    const ctx = raceCanvas.getContext("2d");
+
+    function samplePathPoints(pathStr, count = 240) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", pathStr);
+      svg.appendChild(p);
+      document.body.appendChild(svg);
+      const len = p.getTotalLength();
+      const pts = [];
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i < count; i++) {
+        const pt = p.getPointAtLength((i / count) * len);
+        pts.push(pt);
+        minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+        minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
+      }
+      document.body.removeChild(svg);
+      return { pts, bounds: { minX, maxX, minY, maxY } };
+    }
+
+    function createGpContext(circuit, gpIndex, carAndEngineAvg, trackBonus, relicBonus) {
+      const moods = [
+        { label: "Dry / Fast Track", qualiSpread: 9, pitWindow: [0.26, 0.66], stopsPool: [1, 2] },
+        { label: "Heat / High Deg", qualiSpread: 12, pitWindow: [0.20, 0.58], stopsPool: [2, 3] },
+        { label: "Overcast / DRS Train", qualiSpread: 11, pitWindow: [0.32, 0.72], stopsPool: [1, 2] }
+      ];
+      const mood = moods[(gpIndex + Math.floor(Math.random() * moods.length)) % moods.length];
+      const teamForm = {};
+      TEAMS_2026.forEach(t => { teamForm[t.code] = (Math.random() * 2 - 1) * mood.qualiSpread; });
+      return { circuit, mood, teamForm, carAndEngineAvg, trackBonus, relicBonus };
+    }
+
+    function buildGpCars(drivers22, ctxGp) {
+      const myTeamCode = state.picks.livery?.team || "HER";
+      return drivers22.map((d, idx) => {
+        const teamDelta = ctxGp.teamForm[d.team] ?? (Math.random() * 14 - 7);
+        const lapVariance = (Math.random() * 2 - 1) * 7.5;
+        const basePerf = d.isMine
+          ? (d.score * 0.55 + ctxGp.carAndEngineAvg * 0.45 + ctxGp.trackBonus + ctxGp.relicBonus)
+          : d.score;
+        // Strategie pit stop independante par GP (1, 2 ou 3 stops, jamais dans les 18% finaux)
+        const stops = pick(ctxGp.mood.stopsPool);
+        const pitStops = Array.from({ length: stops }, (_, sIdx) => {
+          const minP = 0.20 + sIdx * (0.50 / stops);
+          return Math.min(0.75, minP + Math.random() * 0.12);
         });
+        return {
+          idx,
+          name: d.name,
+          tag: d.tag || d.name.slice(0, 3).toUpperCase(),
+          team: d.isMine && state.picks.livery?.isHeritage ? myTeamCode : d.team,
+          color: d.isMine ? (state.picks.livery?.color || d.color) : d.color,
+          isMine: !!d.isMine,
+          mineSlot: d.mineSlot || null,
+          perf: Math.max(55, Math.min(100, basePerf + teamDelta + lapVariance)),
+          prog: (idx / 22) * 0.35,
+          laps: 0,
+          stopsPlanned: stops,
+          pitStops,
+          pitIndex: 0,
+          pitTimer: 0,
+          pitPenalty: 0,
+          pitBoost: 0,
+          battleCooldown: 0
+        };
       });
     }
 
-    function renderCircuits() {
-      document.getElementById("circuitsGrid").innerHTML = state.circuits.map(id => {
-        const c = getTrack(id);
-        return `
-          <div class="track-card owned">
-            <div class="track-name">${c.name}</div>
-            <svg class="track-svg" viewBox="0 0 128 48">
-              <path d="${c.d}" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linejoin="round" />
-              <circle cx="14" cy="34" r="3.5" fill="#e11d1d" />
-            </svg>
-            <div class="track-laps">${c.laps} laps</div>
-            <div class="track-res" id="res_${c.id}">-</div>
+    function showPodium4s(teamTable) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("podiumModal");
+        const stage = document.getElementById("podiumStage");
+        const countdown = document.getElementById("podiumCountdown");
+        const top3 = [teamTable[1], teamTable[0], teamTable[2]].filter(Boolean);
+        const cls = ["podium-2", "podium-1", "podium-3"];
+        const medals = ["2nd", "1st", "3rd"];
+        stage.innerHTML = top3.map((t, i) => `
+          <div class="podium-step ${cls[i]}">
+            <div>${medals[i]}</div>
+            <div>${t.code}</div>
+            <div class="podium-pts">${t.pts} pts</div>
           </div>
-        `;
-      }).join("");
-    }
-
-    function spin(ms = 1500) {
-      if (state.spinning) return;
-      state.spinning = true;
-      document.getElementById("statusBar").textContent = "Spinning — press LOCK / STOP.";
-      const t0 = performance.now();
-      const iv = setInterval(() => {
-        generateDraft();
-        renderCards();
-        if (performance.now() - t0 >= ms) {
-          clearInterval(iv);
-          state.spinning = false;
-          document.getElementById("statusBar").textContent = "Locked — ready for Race.";
-          save(); render();
+        `).join("");
+        modal.classList.add("open");
+        const start = performance.now();
+        function tick(now) {
+          const rem = Math.max(0, 4 - (now - start) / 1000);
+          countdown.textContent = `${rem.toFixed(1)}s`;
+          if (rem <= 0) {
+            modal.classList.remove("open");
+            resolve();
+          } else {
+            requestAnimationFrame(tick);
+          }
         }
-      }, 110);
+        requestAnimationFrame(tick);
+      });
     }
 
-    function planPitStops(track, weather) {
-      const base = track.laps >= 68 ? 2 : (weather === "Rain" ? 3 : 1);
-      const stops = Math.max(1, Math.min(3, base + (Math.random() < 0.25 ? 1 : 0) - (Math.random() < 0.2 ? 1 : 0)));
-      const list = [];
-      for (let i = 0; i < stops; i++) {
-        const minP = 0.20 + i * (0.50 / stops);
-        list.push({ atPct: minP + Math.random() * 0.14, loss: rand(16, 24), done: false });
-      }
-      return list;
-    }
+    function runAnimatedSeason() {
+      state.mode = "racing";
+      render();
 
-    function runTimedCar(name, slot, ovr, isMe, track, weather, sec) {
-      const steps = sec * 4;
-      const pits = planPitStops(track, weather);
-      let prog = 0, pen = 0;
-      const labels = [];
-      for (let s = 1; s <= steps; s++) {
-        const pct = s / steps;
-        prog += Math.max(0.05, (track.laps / steps) * (0.76 + (ovr * 0.012 + Math.random() * 0.45) * 0.3));
-        if (pct < 0.82) {
-          for (const p of pits) {
-            if (!p.done && pct >= p.atPct) {
-              p.done = true; pen += p.loss * 0.045; labels.push(`${Math.round(pct * 100)}%`);
+      const trackBonus = state.heritageEquipped.circuit ? 2 : 0;
+      const relicBonus = state.heritageEquipped.relic ? 2 : 0;
+      const carAndEngineAvg = (state.picks.livery.score + state.picks.engine.score + state.picks.pitstops.score + state.picks.principal.score) / 4;
+      const effAvg = Math.min(100, Math.round(ALL_SLOTS.reduce((a, s) => a + state.picks[s.key].score, 0) / ALL_SLOTS.length) + trackBonus + relicBonus);
+      const ptsTable = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
+
+      const drivers22 = build22Drivers();
+      const driverPts = new Map(drivers22.map((_, idx) => [idx, 0]));
+      const teamPtsMap = new Map(TEAMS_2026.map(t => [t.code, 0]));
+      const hasHeritageCar = !!state.picks.livery?.isHeritage;
+      const myTeamCode = state.picks.livery?.team || "HER";
+      const myTeamName = state.picks.livery?.name || "Heritage Team";
+      if (hasHeritageCar && !teamPtsMap.has(myTeamCode)) teamPtsMap.set(myTeamCode, 0);
+
+      let myTeamTotal = 0;
+      let completedLapsFactor = 0;
+
+      const runPhase = (circuit, ctxGp, cars, mode, durationMs) => new Promise((resolve) => {
+        const phasePill = document.getElementById("phasePill");
+        const posTitle = document.getElementById("posBoardTitle");
+        const totalRaceLaps = circuit.laps || 56;
+        const qualiLaps = 6;
+        phasePill.textContent = mode === "quali" ? "QUALI 10s" : `TIME ${Math.round(durationMs / 1000)}s`;
+        phasePill.className = `phase-pill ${mode === "race" ? "race" : ""}`;
+        posTitle.textContent = mode === "quali" ? "QUALI LIVE" : "RACE LIVE";
+
+        const { pts, bounds } = samplePathPoints(circuit.path, 240);
+        const w = Math.max(1, bounds.maxX - bounds.minX);
+        const h = Math.max(1, bounds.maxY - bounds.minY);
+        const scale = Math.min((raceCanvas.width - 70) / w, (raceCanvas.height - 80) / h);
+        const ox = (raceCanvas.width - w * scale) / 2 - bounds.minX * scale;
+        const oy = (raceCanvas.height - h * scale) / 2 - bounds.minY * scale;
+
+        const durationSec = durationMs / 1000;
+        const lapPaceScale = Math.sqrt(totalRaceLaps / 56);
+        // Légèrement sous 100% des tours à la fin du chrono pour refléter la coupure au temps limite
+        const baseLapsPerSec = mode === "quali" ? qualiLaps / durationSec : ((totalRaceLaps * 0.88) / durationSec) * lapPaceScale;
+        const start = performance.now();
+        let lastBoard = 0;
+        let done = false;
+
+        function finish() {
+          if (done) return;
+          done = true;
+          cancelAnimationFrame(raceRaf);
+          const ranked = [...cars].sort((a, b) => (b.laps + b.prog - b.pitPenalty) - (a.laps + a.prog - a.pitPenalty));
+          resolve(ranked);
+        }
+
+        skipCurrentPhase = finish;
+
+        function frame(now) {
+          const elapsed = now - start;
+          const timePct = Math.min(1, elapsed / durationMs);
+          const rem = Math.max(0, (durationMs - elapsed) / 1000).toFixed(1);
+          document.getElementById("raceTimer").textContent = `${rem}s`;
+
+          if (mode === "race" && timePct < 0.82) {
+            ["D1", "D2"].forEach(slotTag => {
+              if (pitQueue[slotTag] > 0) {
+                const car = cars.find(c => c.mineSlot === slotTag);
+                if (car && car.pitTimer <= 0) {
+                  pitQueue[slotTag] -= 1;
+                  car.pitTimer = 0.85;
+                  car.pitPenalty += 0.35;
+                  car.pitBoost = 0.22;
+                  car.pitIndex += 1;
+                }
+              }
+            });
+          } else if (timePct >= 0.82) {
+            pitQueue.D1 = 0;
+            pitQueue.D2 = 0;
+          }
+
+          ctx.clearRect(0, 0, raceCanvas.width, raceCanvas.height);
+          ctx.save();
+          ctx.beginPath();
+          pts.forEach((pt, k) => {
+            const x = pt.x * scale + ox, y = pt.y * scale + oy;
+            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 13; ctx.stroke();
+          ctx.strokeStyle = "#64748b"; ctx.lineWidth = 4; ctx.stroke();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(245,197,66,0.55)"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.setLineDash([]);
+
+          cars.forEach(c => {
+            if (c.battleCooldown > 0) c.battleCooldown -= 0.016;
+            if (c.pitTimer > 0) {
+              c.pitTimer -= 0.016;
+            } else {
+              const ratingFactor = (c.perf - 80) * 0.008;
+              const boost = c.pitBoost > 0 ? (c.pitBoost = Math.max(0, c.pitBoost - 0.04), 0.35) : 0;
+              const jitter = (Math.random() - 0.5) * (mode === "quali" ? 0.32 : 0.16);
+              const lapsDelta = Math.max(0.22, baseLapsPerSec + ratingFactor + boost + jitter) * 0.016;
+              c.prog += lapsDelta;
+              if (c.prog >= 1) { c.prog -= 1; c.laps += 1; }
+
+              // Arrêts auto uniquement avant 82% du chrono (jamais de box panic en fin de course)
+              if (mode === "race" && timePct < 0.82 && c.pitIndex < c.pitStops.length) {
+                if (timePct >= c.pitStops[c.pitIndex]) {
+                  c.pitIndex += 1;
+                  c.pitTimer = 0.75;
+                  c.pitPenalty += 0.25;
+                }
+              }
+            }
+          });
+
+          const ranked = [...cars].sort((a, b) => (b.laps + b.prog - b.pitPenalty) - (a.laps + a.prog - a.pitPenalty));
+
+          if (mode === "race") {
+            for (let i = 0; i < ranked.length - 1; i++) {
+              const a = ranked[i], b = ranked[i + 1];
+              const gap = (a.laps + a.prog) - (b.laps + b.prog);
+              if (gap < 0.045 && a.pitTimer <= 0 && b.pitTimer <= 0 && b.battleCooldown <= 0) {
+                if (b.perf + (Math.random() * 14 - 7) > a.perf + 3) {
+                  const tmp = a.prog;
+                  a.prog = Math.max(0, b.prog - 0.02);
+                  b.prog = Math.min(0.99, tmp + 0.02);
+                  b.battleCooldown = 1.4;
+                }
+              }
             }
           }
+
+          ranked.forEach((c, pos) => {
+            const pIdx = Math.floor(c.prog * pts.length) % pts.length;
+            const pt = pts[pIdx];
+            const pitOffset = c.pitTimer > 0 ? 11 : 0;
+            const x = pt.x * scale + ox, y = pt.y * scale + oy + pitOffset;
+            ctx.beginPath();
+            ctx.arc(x, y, c.isMine ? 5.5 : 4, 0, Math.PI * 2);
+            ctx.fillStyle = c.color; ctx.fill();
+            ctx.lineWidth = c.isMine ? 2 : 1;
+            ctx.strokeStyle = c.isMine ? "#facc15" : "#0b0f1b";
+            ctx.stroke();
+            if (pos < 8 || c.isMine) {
+              ctx.fillStyle = c.isMine ? "#facc15" : "#e2e8f0";
+              ctx.font = "bold 9px system-ui";
+              ctx.fillText(c.pitTimer > 0 ? "PIT" : c.tag, x + 7, y + 3);
+            }
+          });
+          ctx.restore();
+
+          if (now - lastBoard > 260) {
+            lastBoard = now;
+            document.getElementById("posBoardList").innerHTML = ranked.slice(0, 14).map((c, rIdx) => {
+              const badge = c.pitTimer > 0 ? '<span class="pos-pit">PIT</span>' : `<span class="pos-strat">${c.pitIndex}/${c.stopsPlanned}S</span>`;
+              return `<div class="pos-row ${c.isMine ? "me" : ""}"><span>${rIdx + 1}</span><span class="pos-dot" style="background:${c.color}"></span><span>${c.tag}</span>${badge}</div>`;
+            }).join("");
+            const lapCap = mode === "quali" ? qualiLaps : totalRaceLaps;
+            const lapNum = Math.min(lapCap, Math.max(0, Math.floor(ranked[0].laps + ranked[0].prog)));
+            document.getElementById("raceTicker").textContent = mode === "quali"
+              ? `${ctxGp.mood.label} · Pole: ${ranked[0].tag} (Lap ${lapNum}/${lapCap})`
+              : `${ctxGp.mood.label} · Leader: ${ranked[0].tag} · Time-cut Lap ${lapNum}/${lapCap}`;
+          }
+
+          if (elapsed >= durationMs) finish();
+          else raceRaf = requestAnimationFrame(frame);
         }
-      }
-      return {
-        name, slot, isMe,
-        lapsDone: Math.min(track.laps - 1, Math.floor(prog)),
-        pitsDone: pits.filter(p => p.done).length,
-        pitLabel: labels.length ? labels.join("/") : "0",
-        score: prog - pen + (Math.random() * 1.4 - 0.7)
-      };
-    }
 
-    function raceWeekend() {
-      const sec = state.raceSec;
-      const d1 = state.cards.d1 || { name: "D1", ovr: 75 };
-      const d2 = state.cards.d2 || { name: "D2", ovr: 72 };
-      const boost = ((state.cards.livery?.ovr || 75) + (state.cards.engine?.ovr || 75) + (state.cards.pitstop?.ovr || 75)) / 3 * 0.15;
-      const teams = [
-        { name: state.cards.livery?.name || "Draft", d1: d1.name, d2: d2.name, d1Ovr: Math.min(100, d1.ovr + boost), d2Ovr: Math.min(100, d2.ovr + boost), d1Pts: 0, d2Pts: 0, isMe: true },
-        ...Array.from({ length: 9 }, (_, i) => ({
-          name: `Rival ${i + 1}`, d1: pick(DRIVERS)[0], d2: pick(DRIVERS)[0],
-          d1Ovr: rand(66, 94), d2Ovr: rand(62, 90), d1Pts: 0, d2Pts: 0, isMe: false
-        }))
-      ];
-      const ptsTable = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-      const logs = [];
-
-      state.circuits.forEach(id => {
-        const track = getTrack(id);
-        const weather = pick(["Dry", "Cloudy", "Rain", "Damp"]);
-        const runners = [];
-        teams.forEach(t => {
-          runners.push(runTimedCar(t.d1, "d1", t.d1Ovr, t.isMe, track, weather, sec));
-          runners.push(runTimedCar(t.d2, "d2", t.d2Ovr, t.isMe, track, weather, sec));
-        });
-        runners.sort((a, b) => b.score - a.score);
-        runners.forEach((rn, i) => {
-          const p = ptsTable[i] || 0;
-          const t = teams.find(x => (rn.isMe ? x.isMe : x.name.includes(rn.name)));
-          if (t) { if (rn.slot === "d1") t.d1Pts += p; else t.d2Pts += p; }
-        });
-        const m1 = runners.find(x => x.isMe && x.slot === "d1");
-        const m2 = runners.find(x => x.isMe && x.slot === "d2");
-        const p1 = runners.indexOf(m1) + 1, p2 = runners.indexOf(m2) + 1;
-        const el = document.getElementById(`res_${track.id}`);
-        if (el) el.textContent = `D1 P${p1} (${m1.lapsDone}/${track.laps}) · D2 P${p2}`;
-        logs.push(`<b>${track.name}</b> [${weather}, ${sec}s] -> 1er <b>${runners[0].name}</b> (${runners[0].lapsDone}/${track.laps}t) | You: D1 P${p1} (${m1.pitsDone}@${m1.pitLabel}%), D2 P${p2}`);
+        raceRaf = requestAnimationFrame(frame);
       });
 
-      const con = teams.map(t => ({ name: t.name, d1: t.d1Pts, d2: t.d2Pts, total: t.d1Pts + t.d2Pts, isMe: t.isMe })).sort((a, b) => b.total - a.total);
-      const drv = teams.flatMap(t => [{ name: `${t.d1} (${t.name})`, pts: t.d1Pts, isMe: t.isMe }, { name: `${t.d2} (${t.name})`, pts: t.d2Pts, isMe: t.isMe }]).sort((a, b) => b.pts - a.pts);
-      const rank = con.findIndex(x => x.isMe) + 1;
-      const gain = rank === 1 ? 300 : rank <= 3 ? 180 : 90;
-      state.credits += gain;
+      (async () => {
+        for (let i = 0; i < 3; i++) {
+          state.results[i] = { running: true };
+          render();
+          pitQueue = { D1: 0, D2: 0 };
+          const circuit = state.circuits[i];
+          const durationMs = 18000;
+          const ctxGp = createGpContext(circuit, i, carAndEngineAvg, trackBonus, relicBonus);
+          document.getElementById("raceTitle").textContent = `GP ${i + 1}/3 — ${circuit.name}`;
+          raceModal.classList.add("open");
 
-      document.getElementById("raceLog").innerHTML = logs.join("<br>") + `<br><b style="color:var(--gold);">Constructor #${rank} (D1+D2) · +${gain} CR</b>`;
-      document.getElementById("conList").innerHTML = con.map(c => `<li class="${c.isMe ? "me" : ""}">${c.name} — <b>${c.total}</b> (${c.d1}+${c.d2})</li>`).join("");
-      document.getElementById("drvList").innerHTML = drv.slice(0, 12).map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} — ${d.pts}</li>`).join("");
-      save(); render();
+          const cars = buildGpCars(drivers22, ctxGp);
+          const qualiOrder = await runPhase(circuit, ctxGp, cars, "quali", 10000);
+
+          qualiOrder.forEach((c, gridPos) => {
+            c.prog = ((22 - gridPos) / 22) * 0.14;
+            c.laps = 0;
+            c.pitIndex = 0;
+            c.pitTimer = 0;
+            c.pitPenalty = 0;
+            c.pitBoost = 0;
+            c.battleCooldown = 0;
+          });
+
+          const raceOrder = await runPhase(circuit, ctxGp, cars, "race", durationMs);
+          raceModal.classList.remove("open");
+
+          const lapRatio = (circuit.laps || 56) / 56;
+          completedLapsFactor += lapRatio;
+
+          let p1 = 22, p2 = 22, gpPts = 0;
+          raceOrder.forEach((c, pos) => {
+            const rank = pos + 1;
+            const pts = Math.round((ptsTable[rank] || 0) * (0.9 + lapRatio * 0.1));
+            driverPts.set(c.idx, (driverPts.get(c.idx) || 0) + pts);
+            if (c.isMine) {
+              gpPts += pts;
+              teamPtsMap.set(myTeamCode, (teamPtsMap.get(myTeamCode) || 0) + pts);
+              if (rank < p1) { p2 = p1; p1 = rank; }
+              else if (rank < p2) { p2 = rank; }
+            } else {
+              teamPtsMap.set(c.team, (teamPtsMap.get(c.team) || 0) + pts);
+            }
+          });
+          myTeamTotal += gpPts;
+          const leaderLaps = Math.min(circuit.laps || 56, Math.floor(raceOrder[0].laps + raceOrder[0].prog));
+          state.results[i] = { p1, p2, pts: gpPts, cutLaps: leaderLaps };
+          render();
+        }
+
+        const teamTable = [
+          ...TEAMS_2026.map(t => ({
+            name: t.name,
+            code: t.code,
+            pts: teamPtsMap.get(t.code) || 0,
+            isMe: !hasHeritageCar && t.code === myTeamCode
+          })),
+          ...(hasHeritageCar ? [{
+            name: myTeamName,
+            code: myTeamCode,
+            pts: myTeamTotal,
+            isMe: true
+          }] : [])
+        ].sort((a, b) => b.pts - a.pts);
+
+        document.getElementById("constructorsHeading").textContent = `Constructors (${teamTable.length})`;
+
+        await showPodium4s(teamTable);
+
+        state.mode = "done";
+        const driverStandings = drivers22.map((d, idx) => ({
+          name: d.name, pts: driverPts.get(idx) || 0, isMe: !!d.isMine
+        })).sort((a, b) => b.pts - a.pts);
+
+        const teamRank = Math.max(1, teamTable.findIndex(t => t.isMe) + 1);
+        const bestDriverRank = Math.max(1, driverStandings.findIndex(d => d.isMe) + 1);
+
+        const constructorReward = teamRank === 1 ? 150 : teamRank <= 3 ? 75 : 30;
+        const driverReward = bestDriverRank === 1 ? 120 : bestDriverRank <= 3 ? 60 : 25;
+        const lapBonusCr = Math.round(completedLapsFactor * 8);
+        const totalReward = constructorReward + driverReward + lapBonusCr;
+
+        state.credits += totalReward;
+        renderAllShops();
+
+        document.getElementById("standingsTitle").textContent = `Standings — Team #${teamRank} (${myTeamTotal} pts) · Best Driver #${bestDriverRank}`;
+        document.getElementById("rewardLine").textContent = `💰 +${totalReward} CR (Team +${constructorReward} · Driver +${driverReward} · Laps +${lapBonusCr})`;
+        document.getElementById("teamStandings").innerHTML = teamTable.map(t => `<li class="${t.isMe ? "me" : ""}">${t.code} — ${t.pts} pts</li>`).join("");
+        document.getElementById("driverStandings").innerHTML = driverStandings.map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} — ${d.pts}</li>`).join("");
+        document.getElementById("standingsPanel").className = "standings-panel show";
+        document.getElementById("ratingBtn").textContent = `Rating: ${effAvg}/100`;
+        render();
+      })();
     }
 
-    function openSheet(tab) {
-      document.querySelectorAll(".side-tab").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
-      const title = document.getElementById("sheetTitle");
-      const note = document.getElementById("sheetNote");
-      const filters = document.getElementById("sheetFilters");
-      const items = document.getElementById("sheetItems");
+    document.getElementById("pitD1Btn").addEventListener("click", () => {
+      pitQueue.D1 += 1;
+      document.getElementById("raceTicker").textContent = "🛠️ Pit stop ordered for D1!";
+    });
+    document.getElementById("pitD2Btn").addEventListener("click", () => {
+      pitQueue.D2 += 1;
+      document.getElementById("raceTicker").textContent = "🛠️ Pit stop ordered for D2!";
+    });
+    document.getElementById("skipRaceBtn").addEventListener("click", () => {
+      if (skipCurrentPhase) skipCurrentPhase();
+    });
 
-      if (tab === "heritage") {
-        title.textContent = "Garage & Heritage";
-        note.textContent = "Equipping an icon car or track updates your 2026 grid.";
-        const cats = ["all", "cars", "engines", "staff", "tracks"];
-        filters.innerHTML = cats.map(c => `<button class="filter-pill ${state.heritageFilter === c ? "active" : ""}" data-hf="${c}" type="button">${c[0].toUpperCase() + c.slice(1)}</button>`).join("");
-        const rows = state.heritageFilter === "tracks"
-          ? CIRCUITS.map(c => ({ id: c.id, name: c.name, cat: "tracks", ovr: c.laps, price: c.price, color: "#2563eb", trackId: c.id }))
-          : HERITAGE.filter(h => state.heritageFilter === "all" || h.cat === state.heritageFilter);
-        items.innerHTML = rows.map(h => {
-          const owned = h.trackId ? state.ownedTracks.includes(h.trackId) : state.ownedHeritage.includes(h.id);
-          return `<div class="item-row icon-border"><div class="item-thumb"><b style="color:var(--gold);font-size:.75rem;">${h.ovr}</b></div><div><div class="item-name">${h.name}</div><div class="item-meta">${h.cat}</div></div><button class="pill-action ${owned ? "equipped" : "cr"}" data-hid="${h.id}" type="button">${owned ? "Equip" : `${h.price} CR`}</button></div>`;
-        }).join("");
-        filters.querySelectorAll("[data-hf]").forEach(b => b.addEventListener("click", () => { state.heritageFilter = b.dataset.hf; openSheet("heritage"); }));
-        items.querySelectorAll("[data-hid]").forEach(b => b.addEventListener("click", () => {
-          const h = rows.find(x => x.id === b.dataset.hid);
-          if (!h) return;
-          if (h.trackId) {
-            if (!state.ownedTracks.includes(h.trackId)) { if (state.credits < h.price) return; state.credits -= h.price; state.ownedTracks.push(h.trackId); }
-            if (!state.circuits.includes(h.trackId)) state.circuits = [h.trackId, state.circuits[0], state.circuits[1]];
-          } else {
-            if (!state.ownedHeritage.includes(h.id)) { if (state.credits < h.price) return; state.credits -= h.price; state.ownedHeritage.push(h.id); }
-            state.cards.livery = { id: h.id, name: h.name, role: "livery", ovr: h.ovr, num: 0, suit: h.color, code: h.code || "CAR" };
-            state.locked.livery = true;
-          }
-          save(); render(); openSheet("heritage");
-        }));
-      } else if (tab === "reserves") {
-        title.textContent = "Reserve Drivers";
-        note.textContent = "Unlock reserves with CR and place them in D1 or D2 (LOCK).";
-        filters.innerHTML = "";
-        items.innerHTML = RESERVES.map(r => {
-          const owned = state.unlockedReserves.includes(r.id);
-          return `<div class="item-row"><div class="item-thumb"><b style="color:#7dd3fc;">#${r.num}</b></div><div><div class="item-name">${r.name}</div><div class="item-meta">${r.ovr} OVR</div></div><button class="pill-action ${owned ? "reserve" : "cr"}" data-rid="${r.id}" type="button">${owned ? "Place D1" : `${r.price} CR`}</button></div>`;
-        }).join("");
-        items.querySelectorAll("[data-rid]").forEach(b => b.addEventListener("click", () => {
-          const r = RESERVES.find(x => x.id === b.dataset.rid);
-          if (!r) return;
-          if (!state.unlockedReserves.includes(r.id)) { if (state.credits < r.price) return; state.credits -= r.price; state.unlockedReserves.push(r.id); }
-          state.cards.d1 = { id: r.id, name: r.name, role: "d1", ovr: r.ovr, num: r.num, suit: r.suit, code: r.name.slice(0,3).toUpperCase() };
-          state.locked.d1 = true;
-          save(); render(); openSheet("reserves");
-        }));
-      } else {
-        title.textContent = "Icons";
-        note.textContent = "Legends unlocked in your draft.";
-        filters.innerHTML = "";
-        items.innerHTML = ICONS.map(ic => `<div class="item-row icon-border"><div class="item-thumb"><b style="color:var(--gold);">${ic.ovr}</b></div><div><div class="item-name">${ic.name}</div><div class="item-meta">${ic.era} · ${ic.role.toUpperCase()}</div></div><span class="pill-action equipped">${state.unlockedIcons.has(ic.id) ? "Unlocked" : "Pool"}</span></div>`).join("");
-      }
-      document.getElementById("sheetModal").classList.add("open");
+    function renderSlot(slot) {
+      const item = state.picks[slot.key];
+      const rar = getRarity(item.score);
+      const locked = state.locked[slot.key];
+      const pickable = state.mode === "pick" && !locked;
+      const cls = [rar.cls, locked ? "locked" : "", pickable ? "pickable" : ""].filter(Boolean).join(" ");
+      return `<div class="slot-wrap"><div class="slot-label">${slot.label}</div><div class="slot-name">${item.name}</div><div class="card ${cls}" data-key="${slot.key}"><div class="card-ovr">${item.score}</div><div class="card-inner">${renderArt(slot.kind, item)}</div><div class="card-tag">${locked ? "LOCK" : pickable ? "PICK" : rar.label}</div></div></div>`;
     }
 
     function render() {
-      document.getElementById("crPill").textContent = `${state.credits} CR`;
-      document.getElementById("timerBtn").textContent = `⏱ ${state.raceSec}s`;
-      document.getElementById("iconsPillBtn").textContent = `Icons: ${state.unlockedIcons.size || "None"}`;
-      const avg = Math.round(Object.values(state.cards).reduce((a, c) => a + (c?.ovr || 0), 0) / 6);
-      document.getElementById("ratingBtn").textContent = `Rating: ${avg || "live..."}`;
-      renderCircuits();
-      renderCards();
+      const status = document.getElementById("statusBar");
+      const stopBtn = document.getElementById("stopBtn");
+      status.textContent = state.mode === "spin" ? "Spinning — press LOCK / STOP." : state.mode === "pick" ? "Click ONE gold card to lock." : state.mode === "racing" ? "Quali / GP 2026 live..." : "Season finished!";
+      stopBtn.disabled = state.mode !== "spin";
+
+      document.getElementById("circuitsRow").innerHTML = state.circuits.map((c, i) => {
+        const r = state.results[i];
+        const info = r?.running ? "Live..." : r ? `P${r.p1}/P${r.p2} (${r.cutLaps}/${c.laps || 56}L)` : "—";
+        const chic = c.chicane ? `<path d="${c.chicane}" fill="none" stroke="#e10600" stroke-width="1.6"/>` : "";
+        return `<div class="circuit-box ${c.isClassic ? "classic" : ""} ${r && !r.running ? "done" : ""}"><div class="circuit-name">${c.name}</div><svg viewBox="0 0 62 30" width="62" height="30"><path d="${c.path}" fill="none" stroke="#0f172a" stroke-width="2.6"/>${chic}</svg><div class="circuit-laps">${c.laps || 56} laps</div><div class="circuit-pts">${info}</div></div>`;
+      }).join("");
+
+      document.getElementById("rowTop").innerHTML = TOP_SLOTS.map(renderSlot).join("");
+      document.getElementById("rowBottom").innerHTML = BOTTOM_SLOTS.map(renderSlot).join("");
+      document.querySelectorAll(".card").forEach(el => { el.onclick = () => onCardClick(el.dataset.key); });
     }
 
-    document.getElementById("timerBtn").addEventListener("click", () => {
-      state.raceSec = state.raceSec === 12 ? 20 : state.raceSec === 20 ? 8 : 12;
-      save(); render();
-    });
-    document.getElementById("newCircuitsBtn").addEventListener("click", () => {
-      const pool = state.ownedTracks.length >= 3 ? state.ownedTracks : CIRCUITS.map(c => c.id);
-      const shuffled = [...pool].sort(() => Math.random() - 0.5);
-      state.circuits = shuffled.slice(0, 3);
-      save(); renderCircuits();
-    });
-    document.getElementById("lockBtn").addEventListener("click", () => { state.spinning = false; document.getElementById("statusBar").textContent = "Draft locked."; save(); });
-    document.getElementById("replayBtn").addEventListener("click", () => spin(1500));
-    document.getElementById("raceBtn").addEventListener("click", raceWeekend);
-    document.getElementById("recruitBtn").addEventListener("click", () => {
-      if (state.credits < 100) { document.getElementById("statusBar").textContent = "100 CR requis."; return; }
-      state.credits -= 100; spin(1300);
-    });
-    document.getElementById("garageBtn").addEventListener("click", () => openSheet("heritage"));
-    document.getElementById("iconsPillBtn").addEventListener("click", () => openSheet("icons"));
-    document.querySelectorAll(".side-tab").forEach(t => t.addEventListener("click", () => openSheet(t.dataset.tab)));
-    document.getElementById("sheetClose").addEventListener("click", () => document.getElementById("sheetModal").classList.remove("open"));
-    document.getElementById("resetBtn").addEventListener("click", () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
+    const iconsBackdrop = document.getElementById("iconsBackdrop");
+    const heritageBackdrop = document.getElementById("heritageBackdrop");
+    const reservesBackdrop = document.getElementById("reservesBackdrop");
 
-    if (!load()) { generateDraft(); save(); }
-    render();
+    document.getElementById("openIconsBtn").addEventListener("click", () => { renderIconsShop(); iconsBackdrop.classList.add("open"); });
+    document.getElementById("closeIconsBtn").addEventListener("click", () => iconsBackdrop.classList.remove("open"));
+    iconsBackdrop.addEventListener("click", e => { if (e.target === iconsBackdrop) iconsBackdrop.classList.remove("open"); });
+
+    document.getElementById("openHeritageBtn").addEventListener("click", () => { renderHeritageShop(); heritageBackdrop.classList.add("open"); });
+    document.getElementById("closeHeritageBtn").addEventListener("click", () => heritageBackdrop.classList.remove("open"));
+    heritageBackdrop.addEventListener("click", e => { if (e.target === heritageBackdrop) heritageBackdrop.classList.remove("open"); });
+
+    document.getElementById("openReservesBtn").addEventListener("click", () => { renderReservesShop(); reservesBackdrop.classList.add("open"); });
+    document.getElementById("closeReservesBtn").addEventListener("click", () => reservesBackdrop.classList.remove("open"));
+    reservesBackdrop.addEventListener("click", e => { if (e.target === reservesBackdrop) reservesBackdrop.classList.remove("open"); });
+
+    document.querySelectorAll("#heritageFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#heritageFilters .filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.heritageFilter = btn.dataset.filter;
+        renderHeritageShop();
+      });
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", onStop);
+    document.getElementById("rerollCircuitsBtn").addEventListener("click", rollCircuits);
+    document.getElementById("resetBtn").addEventListener("click", startGame);
+    renderAllShops();
+    startGame();
   </script>
 </body>
 </html>
