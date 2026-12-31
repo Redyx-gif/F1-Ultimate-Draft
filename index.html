@@ -8,15 +8,13 @@
     :root {
       --bg: #080a11;
       --card: #121726;
-      --card-2: #192136;
       --line: #2c3856;
       --gold: #f5c542;
       --red: #e10600;
       --green: #16a34a;
-      --blue: #2563eb;
       --bronze: #b45309;
       --silver: #94a3b8;
-      --icon: #a855f7;
+      --purple: #a855f7;
     }
     * { box-sizing: border-box; touch-action: manipulation; }
     body {
@@ -83,9 +81,23 @@
       padding: 4px 10px;
       font-size: 0.72rem;
       font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .pill.gold { border-color: var(--gold); color: var(--gold); }
     .pill.icon { border-color: #c084fc; color: #f3e8ff; background: rgba(168,85,247,.2); }
+    .pill.xp {
+      border-color: #c084fc;
+      color: #f5d0fe;
+      background: linear-gradient(135deg, rgba(168,85,247,.35), rgba(88,28,135,.55));
+      box-shadow: 0 0 12px rgba(168,85,247,.35);
+    }
+    .flame-violet {
+      color: #c084fc;
+      text-shadow: 0 0 8px rgba(168,85,247,.95), 0 0 16px rgba(147,51,234,.75);
+      filter: hue-rotate(25deg) saturate(1.4);
+    }
     .btn-mini {
       border: 1px solid #3b4c72;
       background: #19233a;
@@ -114,12 +126,14 @@
       padding: 7px 6px;
       text-align: center;
     }
-    .track-name { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.4px; }
+    .track-card.owned-track { border-color: #16a34a; }
+    .track-name { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.3px; }
     .track-svg { width: 100%; height: 48px; display: block; margin: 2px auto; }
     .track-laps { font-size: 0.68rem; font-weight: 800; color: #334155; }
-    .track-res { font-size: 0.66rem; font-weight: 900; color: #b91c1c; min-height: 14px; }
+    .track-res { font-size: 0.65rem; font-weight: 900; color: #b91c1c; min-height: 14px; }
 
-    .mid-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mid-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 600px) { .mid-controls { grid-template-columns: 1fr; } }
     .banner-status {
       background: #121829;
       border: 1px solid #354466;
@@ -131,12 +145,9 @@
       font-weight: 900;
     }
 
-    /* 6 Draft Cards matching reference layout */
-    .draft-row-3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .draft-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .draft-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (max-width: 640px) {
-      .draft-row-3 { grid-template-columns: repeat(2, 1fr); }
-    }
+    @media (max-width: 640px) { .draft-row-4 { grid-template-columns: repeat(2, 1fr); } }
     .slot-wrap { display: flex; flex-direction: column; gap: 3px; }
     .slot-lbl { text-align: center; font-size: 0.72rem; font-weight: 900; color: #e2e8f0; }
     .slot-sublbl { text-align: center; font-size: 0.66rem; color: #94a3b8; font-weight: 700; min-height: 15px; }
@@ -151,7 +162,6 @@
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      position: relative;
     }
     .dcard.rar-bronze { border-color: var(--bronze); }
     .dcard.rar-silver { border-color: var(--silver); }
@@ -179,9 +189,10 @@
     .rar-gold   .dcard-rar { background: var(--gold); color: #0f172a; }
     .rar-icon   .dcard-rar { background: linear-gradient(90deg, #7e22ce, #ec4899); color: #fff; }
 
-    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-lock { background: var(--gold); color: #111; border: 0; border-radius: 12px; padding: 11px; font-weight: 900; font-size: 0.88rem; cursor: pointer; }
-    .btn-replay { background: var(--red); color: #fff; border: 0; border-radius: 12px; padding: 11px; font-weight: 900; font-size: 0.88rem; cursor: pointer; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .btn-lock { background: var(--gold); color: #111; border: 0; border-radius: 12px; padding: 11px; font-weight: 900; font-size: 0.84rem; cursor: pointer; }
+    .btn-recruit { background: #2563eb; color: #fff; border: 0; border-radius: 12px; padding: 11px; font-weight: 900; font-size: 0.84rem; cursor: pointer; }
+    .btn-replay { background: var(--red); color: #fff; border: 0; border-radius: 12px; padding: 11px; font-weight: 900; font-size: 0.84rem; cursor: pointer; }
 
     .drawer {
       display: none;
@@ -207,8 +218,42 @@
     .standings-box { background: #11192e; border-radius: 10px; padding: 8px; max-height: 200px; overflow-y: auto; }
     .standings-box ol { margin: 0; padding-left: 18px; }
     .me { color: var(--gold); font-weight: 900; }
+
     .upg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .upg-btn { background: #16a34a; color: #fff; border: 0; border-radius: 8px; padding: 7px; font-size: 0.72rem; font-weight: 900; cursor: pointer; }
+    @media (max-width: 600px) { .upg-row { grid-template-columns: 1fr; } }
+    .upg-btn {
+      background: linear-gradient(90deg, #6b21a8, #9333ea);
+      border: 1px solid #d8b4fe;
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px; }
+    .shop-item {
+      background: #11192e;
+      border: 1px solid #33456b;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .shop-buy {
+      background: var(--gold);
+      color: #111;
+      border: 0;
+      border-radius: 7px;
+      padding: 5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .shop-buy:disabled { opacity: 0.55; cursor: default; }
+
     .col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto; }
     .col-card { background: #121a2e; border: 1.5px solid #2c3a58; border-radius: 10px; padding: 7px; font-size: 0.72rem; opacity: .45; }
     .col-card.owned { opacity: 1; }
@@ -223,12 +268,13 @@
         <div class="top-group">
           <span class="pill" id="seasonPill">F1 1950</span>
           <span class="pill icon" id="iconCountPill">Icons: 0</span>
-          <button class="btn-mini active" id="modeDraftBtn" type="button">🎡 Draft</button>
-          <button class="btn-mini" id="modeChronoBtn" type="button">⏳ Chrono 1950–2026</button>
+          <button class="btn-mini active" id="modeDraftBtn" type="button">Draft</button>
+          <button class="btn-mini" id="modeChronoBtn" type="button">Chrono 1950–2026</button>
         </div>
         <div class="top-group">
-          <button class="btn-mini" id="raceWeekendBtn" type="button">🏁 Race Weekend</button>
-          <span class="pill gold" id="crPill">0 CR</span>
+          <button class="btn-mini" id="raceWeekendBtn" type="button">Race Weekend</button>
+          <span class="pill gold" id="crPill">300 CR</span>
+          <span class="pill xp" id="xpPill"><span class="flame-violet">🔥</span> <span id="xpVal">150</span> XP</span>
         </div>
       </div>
 
@@ -238,42 +284,48 @@
       </div>
 
       <div class="mid-controls">
-        <button class="btn-mini" id="newCircuitsBtn" type="button">🎲 New Circuits</button>
+        <button class="btn-mini" id="newCircuitsBtn" type="button">New Circuits</button>
+        <button class="btn-mini" id="toggleShopBtn" type="button">Boutique Circuits (CR)</button>
         <button class="btn-mini" id="ratingBtn" type="button">Rating: live...</button>
       </div>
 
-      <div class="banner-status" id="statusBanner">Spinning — press LOCK / STOP or Race Weekend.</div>
+      <div class="drawer" id="shopDrawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>Acheter des circuits (Crédits CR)</b>
+          <span style="font-size:.72rem;color:#fde68a;">Clic sur un circuit acheté pour l'équiper</span>
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
+      </div>
 
-      <!-- Row 1: 4 cards (D1, D2, Principal, Engine) -->
-      <div class="draft-row-3" id="rowTop4"></div>
+      <div class="banner-status" id="statusBanner">Pret — Recruter (100 CR) ou Race Weekend.</div>
 
-      <!-- Row 2: 2 cards (Livery, Pit Stops) -->
+      <div class="draft-row-4" id="rowTop4"></div>
       <div class="draft-row-2" id="rowBottom2"></div>
 
       <div class="action-row">
-        <button class="btn-lock" id="lockStopBtn" type="button">II LOCK / STOP</button>
-        <button class="btn-replay" id="replayBtn" type="button">↻ Replay</button>
+        <button class="btn-lock" id="lockStopBtn" type="button">LOCK / STOP</button>
+        <button class="btn-recruit" id="recruitBtn" type="button">Recruter (100 CR)</button>
+        <button class="btn-replay" id="replayBtn" type="button">Replay</button>
       </div>
 
-      <!-- Chrono / Race Telemetry Drawer -->
       <div class="drawer show" id="raceDrawer">
         <div id="chronoBar" style="display:none;flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:.78rem;font-weight:900;">
-            <span id="chronoLabel">Chrono 1950 / 2026 (0 terminées)</span>
+            <span id="chronoLabel">Chrono 1950 / 2026 (0 terminees)</span>
             <div style="display:flex;gap:6px;">
-              <button class="btn-mini" id="chronoPrevBtn" type="button">◀</button>
-              <button class="btn-mini" id="chronoNextBtn" type="button">▶</button>
-              <button class="btn-mini" id="chronoRaceBtn" type="button">🏆 Simuler Saison</button>
+              <button class="btn-mini" id="chronoPrevBtn" type="button">&lt;</button>
+              <button class="btn-mini" id="chronoNextBtn" type="button">&gt;</button>
+              <button class="btn-mini" id="chronoRaceBtn" type="button">Simuler Saison</button>
             </div>
           </div>
           <div class="upg-row">
-            <button class="upg-btn" id="upgCarBtn" type="button">Châssis Lv.1 (250)</button>
-            <button class="upg-btn" id="upgEngBtn" type="button">Moteur Lv.1 (250)</button>
-            <button class="upg-btn" id="upgStaffBtn" type="button">Staff Lv.1 (250)</button>
+            <button class="upg-btn" id="upgCarBtn" type="button"><span class="flame-violet">🔥</span> Chassis Lv.1 (100 XP)</button>
+            <button class="upg-btn" id="upgEngBtn" type="button"><span class="flame-violet">🔥</span> Moteur Lv.1 (100 XP)</button>
+            <button class="upg-btn" id="upgStaffBtn" type="button"><span class="flame-violet">🔥</span> Staff Lv.1 (100 XP)</button>
           </div>
         </div>
 
-        <div class="race-log" id="raceLog">Prêt pour le week-end de course. Les points Constructeurs = D1 + D2.</div>
+        <div class="race-log" id="raceLog">Pret pour le week-end. Credits (CR) = recrutement &amp; circuits. Flamme violette (XP) = upgrades.</div>
         <div class="standings-grid">
           <div class="standings-box">
             <div style="font-weight:900;color:#7dd3fc;margin-bottom:4px;">Constructors (D1 + D2)</div>
@@ -286,7 +338,6 @@
         </div>
       </div>
 
-      <!-- Side Tab Drawer -->
       <div class="drawer" id="sideDrawer">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <b id="sideDrawerTitle">ICONS</b>
@@ -297,45 +348,45 @@
     </div>
 
     <div class="side-tabs">
-      <button class="side-tab active" data-tab="icons" type="button">★ ICONS</button>
+      <button class="side-tab active" data-tab="icons" type="button">ICONS</button>
       <button class="side-tab" data-tab="heritage" type="button">HERITAGE</button>
       <button class="side-tab" data-tab="reserves" type="button">RESERVES</button>
     </div>
   </div>
 
   <script>
-    const SAVE_KEY = "f1_draft_chrono_detailed_v1";
+    const SAVE_KEY = "f1_draft_chrono_dual_currency_v1";
 
     const ICONS = [
-      { id: "senna_88", name: "Ayrton Senna", role: "d1", team: "McLaren", year: 1988, ovr: 100, emoji: "🇧🇷" },
-      { id: "schumi_04", name: "M. Schumacher", role: "d1", team: "Ferrari", year: 2004, ovr: 99, emoji: "🇩🇪" },
-      { id: "mansell_92", name: "Nigel Mansell", role: "d1", team: "Williams", year: 1992, ovr: 97, emoji: "🇬🇧" },
-      { id: "fangio_57", name: "J.M. Fangio", role: "d1", team: "Maserati", year: 1957, ovr: 98, emoji: "🇦🇷" },
-      { id: "hamilton_20", name: "Lewis Hamilton", role: "d1", team: "Mercedes", year: 2020, ovr: 97, emoji: "🇬🇧" },
-      { id: "verstappen_23", name: "Max Verstappen", role: "d1", team: "Red Bull", year: 2023, ovr: 97, emoji: "🇳🇱" },
-      { id: "clark_65", name: "Jim Clark", role: "d2", team: "Lotus", year: 1965, ovr: 96, emoji: "🏴󠁧󠁢󠁳󠁣󠁴󠁿" },
-      { id: "prost_93", name: "Alain Prost", role: "d2", team: "Williams", year: 1993, ovr: 96, emoji: "🇫🇷" },
-      { id: "lauda_77", name: "Niki Lauda", role: "d2", team: "Ferrari", year: 1977, ovr: 95, emoji: "🇦🇹" },
-      { id: "vettel_13", name: "Sebastian Vettel", role: "d2", team: "Red Bull", year: 2013, ovr: 94, emoji: "🇩🇪" },
-      { id: "alonso_06", name: "Fernando Alonso", role: "d2", team: "Renault", year: 2006, ovr: 94, emoji: "🇪🇸" },
-      { id: "hakkinen_99", name: "Mika Hakkinen", role: "d2", team: "McLaren", year: 1999, ovr: 93, emoji: "🇫🇮" },
-      { id: "todt_p", name: "Jean Todt", role: "principal", team: "Ferrari", year: 2004, ovr: 96, emoji: "👔" },
-      { id: "newey_p", name: "Adrian Newey", role: "principal", team: "Red Bull", year: 2023, ovr: 98, emoji: "📐" },
-      { id: "honda_e", name: "Honda V10", role: "engine", team: "McLaren", year: 1988, ovr: 96, emoji: "⚙️" },
-      { id: "mp44_l", name: "MP4/4", role: "livery", team: "McLaren", year: 1988, ovr: 99, emoji: "🏎️" },
-      { id: "fw14b_l", name: "FW14B Red 5", role: "livery", team: "Williams", year: 1992, ovr: 97, emoji: "🏎️" },
-      { id: "fer_pit", name: "Ferrari 1.9s Crew", role: "pitstop", team: "Ferrari", year: 2004, ovr: 95, emoji: "🛠️" }
+      { id: "senna_88", name: "Ayrton Senna", role: "d1", team: "McLaren", year: 1988, ovr: 100, emoji: "BR" },
+      { id: "schumi_04", name: "M. Schumacher", role: "d1", team: "Ferrari", year: 2004, ovr: 99, emoji: "DE" },
+      { id: "mansell_92", name: "Nigel Mansell", role: "d1", team: "Williams", year: 1992, ovr: 97, emoji: "GB" },
+      { id: "fangio_57", name: "J.M. Fangio", role: "d1", team: "Maserati", year: 1957, ovr: 98, emoji: "AR" },
+      { id: "hamilton_20", name: "Lewis Hamilton", role: "d1", team: "Mercedes", year: 2020, ovr: 97, emoji: "GB" },
+      { id: "verstappen_23", name: "Max Verstappen", role: "d1", team: "Red Bull", year: 2023, ovr: 97, emoji: "NL" },
+      { id: "clark_65", name: "Jim Clark", role: "d2", team: "Lotus", year: 1965, ovr: 96, emoji: "SCO" },
+      { id: "prost_93", name: "Alain Prost", role: "d2", team: "Williams", year: 1993, ovr: 96, emoji: "FR" },
+      { id: "lauda_77", name: "Niki Lauda", role: "d2", team: "Ferrari", year: 1977, ovr: 95, emoji: "AT" },
+      { id: "vettel_13", name: "Sebastian Vettel", role: "d2", team: "Red Bull", year: 2013, ovr: 94, emoji: "DE" },
+      { id: "alonso_06", name: "Fernando Alonso", role: "d2", team: "Renault", year: 2006, ovr: 94, emoji: "ES" },
+      { id: "hakkinen_99", name: "Mika Hakkinen", role: "d2", team: "McLaren", year: 1999, ovr: 93, emoji: "FIN" },
+      { id: "todt_p", name: "Jean Todt", role: "principal", team: "Ferrari", year: 2004, ovr: 96, emoji: "TP" },
+      { id: "newey_p", name: "Adrian Newey", role: "principal", team: "Red Bull", year: 2023, ovr: 98, emoji: "TP" },
+      { id: "honda_e", name: "Honda V10", role: "engine", team: "McLaren", year: 1988, ovr: 96, emoji: "V10" },
+      { id: "mp44_l", name: "MP4/4", role: "livery", team: "McLaren", year: 1988, ovr: 99, emoji: "MP4" },
+      { id: "fw14b_l", name: "FW14B Red 5", role: "livery", team: "Williams", year: 1992, ovr: 97, emoji: "FW14" },
+      { id: "fer_pit", name: "Ferrari 1.9s Crew", role: "pitstop", team: "Ferrari", year: 2004, ovr: 95, emoji: "PIT" }
     ];
 
     const CIRCUITS = [
-      { name: "SUZUKA", laps: 53, d: "M12 36 C28 36, 36 12, 54 14 C68 16, 62 32, 78 26 C92 20, 108 10, 118 22 C126 34, 98 42, 72 40 C48 38, 26 42, 12 36 Z" },
-      { name: "SPA-FRANCORCHAMPS", laps: 44, d: "M10 34 L34 34 L50 12 L64 26 L92 14 L120 20 L114 38 L74 36 L44 42 Z" },
-      { name: "MONZA", laps: 53, d: "M10 22 L106 16 L122 28 L104 40 L26 40 L10 32 Z" },
-      { name: "INTERLAGOS", laps: 71, d: "M16 14 L98 14 L118 26 L88 30 L96 42 L26 42 L14 28 Z" },
-      { name: "SILVERSTONE", laps: 52, d: "M14 36 L34 14 L82 14 L116 24 L98 38 L52 36 L34 42 Z" },
-      { name: "MONACO", laps: 78, d: "M14 38 L14 14 L64 14 L64 24 L114 24 L114 40 L52 40 L38 30 Z" },
-      { name: "ZANDVOORT", laps: 72, d: "M12 36 C28 10, 96 10, 118 34 C94 42, 34 42, 12 36 Z" },
-      { name: "AUSTIN (COTA)", laps: 56, d: "M10 36 L38 14 L62 28 L86 12 L118 22 L92 40 L38 40 Z" }
+      { id: "zandvoort", name: "ZANDVOORT", laps: 72, price: 0, d: "M12 36 C28 10, 96 10, 118 34 C94 42, 34 42, 12 36 Z" },
+      { id: "suzuka", name: "SUZUKA", laps: 53, price: 0, d: "M12 36 C28 36, 36 12, 54 14 C68 16, 62 32, 78 26 C92 20, 108 10, 118 22 C126 34, 98 42, 72 40 C48 38, 26 42, 12 36 Z" },
+      { id: "austin", name: "AUSTIN (COTA)", laps: 56, price: 0, d: "M10 36 L38 14 L62 28 L86 12 L118 22 L92 40 L38 40 Z" },
+      { id: "spa", name: "SPA-FRANCORCHAMPS", laps: 44, price: 220, d: "M10 34 L34 34 L50 12 L64 26 L92 14 L120 20 L114 38 L74 36 L44 42 Z" },
+      { id: "monza", name: "MONZA", laps: 53, price: 180, d: "M10 22 L106 16 L122 28 L104 40 L26 40 L10 32 Z" },
+      { id: "interlagos", name: "INTERLAGOS", laps: 71, price: 240, d: "M16 14 L98 14 L118 26 L88 30 L96 42 L26 42 L14 28 Z" },
+      { id: "silverstone", name: "SILVERSTONE", laps: 52, price: 260, d: "M14 36 L34 14 L82 14 L116 24 L98 38 L52 36 L34 42 Z" },
+      { id: "monaco", name: "MONACO", laps: 78, price: 320, d: "M14 38 L14 14 L64 14 L64 24 L114 24 L114 40 L52 40 L38 30 Z" }
     ];
 
     const DRIVERS_POOL = ["Max Verstappen", "Charles Leclerc", "Lando Norris", "Oscar Piastri", "George Russell", "Nico Hulkenberg", "Carlos Sainz", "Pierre Gasly", "Esteban Ocon", "Alex Albon"];
@@ -345,14 +396,16 @@
     const PITS_POOL = ["Ferrari", "Red Bull", "McLaren", "Mercedes", "Aston Martin"];
 
     const state = {
-      mode: "draft", // draft | chrono
+      mode: "draft",
       year: 1950,
       chronoYear: 1950,
       chronoDone: [],
-      credits: 0,
+      credits: 300,
+      xp: 150,
       spinning: false,
       activeTab: "icons",
-      circuits: [CIRCUITS[6], CIRCUITS[0], CIRCUITS[7]],
+      ownedTracks: ["zandvoort", "suzuka", "austin"],
+      circuits: ["zandvoort", "suzuka", "austin"],
       locked: { d1: false, d2: false, principal: false, engine: false, livery: false, pitstop: false },
       upgrades: { car: 1, eng: 1, staff: 1 },
       unlockedIds: new Set(),
@@ -362,10 +415,10 @@
 
     const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const getTrack = (id) => CIRCUITS.find(t => t.id === id) || CIRCUITS[0];
 
-    // 1-70 Bronze, 70-80 Silver, 80-90 Gold, >90 Super Rare Icon (Purple)
     function rarity(ovr) {
-      if (ovr > 90) return { key: "icon", label: "★ ICON" };
+      if (ovr > 90) return { key: "icon", label: "ICON" };
       if (ovr > 80) return { key: "gold", label: "GOLD" };
       if (ovr > 70) return { key: "silver", label: "SILVER" };
       return { key: "bronze", label: "BRONZE" };
@@ -375,7 +428,8 @@
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
           year: state.year, chronoYear: state.chronoYear, chronoDone: state.chronoDone,
-          credits: state.credits, locked: state.locked, upgrades: state.upgrades,
+          credits: state.credits, xp: state.xp, ownedTracks: state.ownedTracks,
+          circuits: state.circuits, locked: state.locked, upgrades: state.upgrades,
           unlockedIds: [...state.unlockedIds], reserves: state.reserves, cards: state.cards
         }));
       } catch {}
@@ -388,7 +442,10 @@
         const d = JSON.parse(raw);
         Object.assign(state, {
           year: d.year ?? 1950, chronoYear: d.chronoYear ?? 1950, chronoDone: d.chronoDone || [],
-          credits: d.credits ?? 0, locked: { ...state.locked, ...(d.locked || {}) },
+          credits: d.credits ?? 300, xp: d.xp ?? 150,
+          ownedTracks: d.ownedTracks || ["zandvoort", "suzuka", "austin"],
+          circuits: d.circuits || ["zandvoort", "suzuka", "austin"],
+          locked: { ...state.locked, ...(d.locked || {}) },
           upgrades: { car: 1, eng: 1, staff: 1, ...(d.upgrades || {}) },
           reserves: d.reserves || [], cards: d.cards || {}
         });
@@ -399,17 +456,14 @@
 
     function rollCard(role, year) {
       const iconPool = ICONS.filter(c => c.role === role);
-      const iconChance = year === 1988 || year === 1992 || year === 2004 ? 0.34 : 0.18;
-      if (iconPool.length && Math.random() < iconChance) {
-        const ic = pick(iconPool);
-        return { ...ic };
-      }
+      const iconChance = (year === 1988 || year === 1992 || year === 2004) ? 0.34 : 0.18;
+      if (iconPool.length && Math.random() < iconChance) return { ...pick(iconPool) };
       const ovr = rand(56, 90);
-      if (role === "d1" || role === "d2") return { id: `${role}_${year}_${Math.random()}`, name: pick(DRIVERS_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "🪖" };
-      if (role === "principal") return { id: `p_${year}_${Math.random()}`, name: pick(PRINCIPALS_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "👔" };
-      if (role === "engine") return { id: `e_${year}_${Math.random()}`, name: pick(ENGINES_POOL), role, team: pick(ENGINES_POOL), year, ovr, emoji: "⚙️" };
-      if (role === "livery") return { id: `l_${year}_${Math.random()}`, name: pick(LIVERIES_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "🏎️" };
-      return { id: `pit_${year}_${Math.random()}`, name: pick(PITS_POOL), role, team: pick(PITS_POOL), year, ovr, emoji: "🛠️" };
+      if (role === "d1" || role === "d2") return { id: `${role}_${year}_${Math.random()}`, name: pick(DRIVERS_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "DRV" };
+      if (role === "principal") return { id: `p_${year}_${Math.random()}`, name: pick(PRINCIPALS_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "TP" };
+      if (role === "engine") return { id: `e_${year}_${Math.random()}`, name: pick(ENGINES_POOL), role, team: pick(ENGINES_POOL), year, ovr, emoji: "ENG" };
+      if (role === "livery") return { id: `l_${year}_${Math.random()}`, name: pick(LIVERIES_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "CAR" };
+      return { id: `pit_${year}_${Math.random()}`, name: pick(PITS_POOL), role, team: pick(PITS_POOL), year, ovr, emoji: "PIT" };
     }
 
     function generateDraft(year) {
@@ -420,7 +474,18 @@
       });
     }
 
-    function spinDraft(durationMs = 2200) {
+    function recruitDraft() {
+      if (state.spinning) return;
+      if (state.credits < 100) {
+        document.getElementById("statusBanner").textContent = "Pas assez de Credits (100 CR requis).";
+        return;
+      }
+      state.credits -= 100;
+      state.xp += 15;
+      spinDraft(1800);
+    }
+
+    function spinDraft(durationMs = 2000) {
       if (state.spinning) return;
       state.spinning = true;
       const targetYear = state.mode === "chrono" ? state.chronoYear : rand(1950, 2026);
@@ -434,7 +499,7 @@
           clearInterval(iv);
           state.year = targetYear;
           state.spinning = false;
-          document.getElementById("statusBanner").textContent = `Locked ${targetYear} — tap cards to reserve or Race Weekend.`;
+          document.getElementById("statusBanner").textContent = `Locked ${targetYear} — +15 XP flamme violette.`;
           save();
           render();
         }
@@ -444,16 +509,52 @@
     function renderCircuits() {
       const y = state.mode === "chrono" ? state.chronoYear : state.year;
       document.getElementById("circuitsTitle").textContent = `Racing Circuits (${y} Season):`;
-      document.getElementById("circuitsGrid").innerHTML = state.circuits.map(c => `
-        <div class="track-card">
-          <div class="track-name">${c.name}</div>
-          <svg class="track-svg" viewBox="0 0 130 50">
-            <path d="${c.d}" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" />
-          </svg>
-          <div class="track-laps">${c.laps} laps</div>
-          <div class="track-res" id="res_${c.name.replace(/\W+/g,"_")}">—</div>
-        </div>
-      `).join("");
+      document.getElementById("circuitsGrid").innerHTML = state.circuits.map(id => {
+        const c = getTrack(id);
+        return `
+          <div class="track-card owned-track">
+            <div class="track-name">${c.name}</div>
+            <svg class="track-svg" viewBox="0 0 130 50">
+              <path d="${c.d}" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" />
+            </svg>
+            <div class="track-laps">${c.laps} laps</div>
+            <div class="track-res" id="res_${c.id}">—</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderShop() {
+      document.getElementById("shopGrid").innerHTML = CIRCUITS.map(c => {
+        const owned = state.ownedTracks.includes(c.id);
+        const equipped = state.circuits.includes(c.id);
+        return `
+          <div class="shop-item">
+            <b>${c.name}</b>
+            <span style="color:#94a3b8;">${c.laps} laps · ${owned ? "Possede" : `${c.price} CR`}</span>
+            <button class="shop-buy" data-track="${c.id}" ${!owned && state.credits < c.price ? "disabled" : ""} type="button">
+              ${!owned ? `Acheter (${c.price} CR)` : (equipped ? "Equipe" : "Equiper")}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".shop-buy").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.track;
+          const t = getTrack(id);
+          if (!state.ownedTracks.includes(id)) {
+            if (state.credits < t.price) return;
+            state.credits -= t.price;
+            state.ownedTracks.push(id);
+          }
+          if (!state.circuits.includes(id)) {
+            state.circuits = [id, state.circuits[0], state.circuits[1]];
+          }
+          save();
+          render();
+        });
+      });
     }
 
     function cardSlotHtml(role, label) {
@@ -469,7 +570,7 @@
               <span class="dcard-ovr">${c ? c.ovr : "--"}</span>
               <span class="dcard-badge">${isLocked ? "LOCK" : (c ? c.year : "")}</span>
             </div>
-            <div class="dcard-art">${c ? c.emoji : "🏎️"}</div>
+            <div class="dcard-art">${c ? c.emoji : "F1"}</div>
             <div class="dcard-rar">${rar.label}</div>
           </div>
         </div>
@@ -502,7 +603,7 @@
 
     function raceWeekend(fullSeason = false) {
       const y = state.mode === "chrono" ? state.chronoYear : state.year;
-      const upgBonus = (state.upgrades.car + state.upgrades.eng + state.upgrades.staff - 3) * 1.3;
+      const upgBonus = (state.upgrades.car + state.upgrades.eng + state.upgrades.staff - 3) * 1.4;
       const d1Card = state.cards.d1 || { name: "D1", ovr: 75 };
       const d2Card = state.cards.d2 || { name: "D2", ovr: 72 };
       const carBoost = ((state.cards.livery?.ovr || 75) + (state.cards.engine?.ovr || 75) + (state.cards.pitstop?.ovr || 75)) / 3 * 0.15 + upgBonus;
@@ -510,11 +611,10 @@
       const myTeamName = `${state.cards.livery?.name || "Draft"} (${y})`;
       const rivals = Array.from({ length: 9 }, (_, i) => ({
         name: `Rival ${i + 1}`,
-        d1: `${pick(DRIVERS_POOL)}`,
-        d2: `${pick(DRIVERS_POOL)}`,
+        d1: pick(DRIVERS_POOL),
+        d2: pick(DRIVERS_POOL),
         d1Ovr: rand(66, 94),
         d2Ovr: rand(62, 90),
-        carOvr: rand(66, 93),
         d1Pts: 0,
         d2Pts: 0
       }));
@@ -525,7 +625,6 @@
         d2: d2Card.name,
         d1Ovr: Math.min(100, d1Card.ovr + carBoost),
         d2Ovr: Math.min(100, d2Card.ovr + carBoost),
-        carOvr: 75 + carBoost,
         d1Pts: 0,
         d2Pts: 0,
         isMe: true
@@ -537,12 +636,12 @@
       const logs = [];
 
       for (let r = 0; r < rounds; r++) {
-        const track = state.circuits[r % state.circuits.length];
-        const weather = pick(["☀️ Dry", "⛅ Cloudy", "🌧️ Rain", "🌦️ Damp"]);
+        const track = getTrack(state.circuits[r % state.circuits.length]);
+        const weather = pick(["Dry", "Cloudy", "Rain", "Damp"]);
         const sc = Math.random() < 0.35 ? "Safety Car lap 24" : "Clean run";
         const runners = [];
         allTeams.forEach(t => {
-          runners.push({ team: t, slot: "d1", name: t.d1, score: t.d1Ovr + rand(-14, 14) + (weather.includes("Rain") && (t.isMe && (state.cards.principal?.ovr || 0) > 88) ? 6 : 0) });
+          runners.push({ team: t, slot: "d1", name: t.d1, score: t.d1Ovr + rand(-14, 14) });
           runners.push({ team: t, slot: "d2", name: t.d2, score: t.d2Ovr + rand(-14, 14) });
         });
         runners.sort((a, b) => b.score - a.score);
@@ -553,12 +652,11 @@
         });
         const myP1 = runners.findIndex(x => x.team.isMe && x.slot === "d1") + 1;
         const myP2 = runners.findIndex(x => x.team.isMe && x.slot === "d2") + 1;
-        const resEl = document.getElementById(`res_${track.name.replace(/\W+/g,"_")}`);
+        const resEl = document.getElementById(`res_${track.id}`);
         if (resEl) resEl.textContent = `D1 P${myP1} · D2 P${myP2}`;
-        logs.push(`<b>${track.name}</b> (${weather}, ${sc}) → Winner: <b>${runners[0].name}</b> | You: D1 P${myP1}, D2 P${myP2}`);
+        logs.push(`<b>${track.name}</b> (${weather}, ${sc}) -> Winner: <b>${runners[0].name}</b> | You: D1 P${myP1}, D2 P${myP2}`);
       }
 
-      // Constructor points = strictly D1 + D2
       const conStandings = allTeams.map(t => ({
         name: t.name,
         d1Pts: t.d1Pts,
@@ -573,17 +671,33 @@
       ]).sort((a, b) => b.pts - a.pts);
 
       const myRank = conStandings.findIndex(x => x.isMe) + 1;
-      const gain = myRank === 1 ? 450 : myRank <= 3 ? 250 : 120;
-      state.credits += gain;
+      const crGain = myRank === 1 ? 350 : myRank <= 3 ? 200 : 100;
+      const xpGain = myRank === 1 ? 140 : myRank <= 3 ? 90 : 50;
+      state.credits += crGain;
+      state.xp += xpGain;
 
       if (state.mode === "chrono") {
         if (!state.chronoDone.includes(y)) state.chronoDone.push(y);
         if (y < 2026) state.chronoYear = y + 1;
       }
 
-      document.getElementById("raceLog").innerHTML = logs.join("<br>") + `<br><span style="color:#fde68a;">Constructor Rank #${myRank} (D1+D2) · +${gain} CR</span>`;
+      document.getElementById("raceLog").innerHTML =
+        logs.join("<br>") +
+        `<br><span style="color:#fde68a;">Constructor #${myRank} (D1+D2) · +${crGain} CR · +${xpGain} XP flamme violette</span>`;
       document.getElementById("conTable").innerHTML = conStandings.map(c => `<li class="${c.isMe ? "me" : ""}">${c.name} — <b>${c.total}</b> (${c.d1Pts}+${c.d2Pts})</li>`).join("");
       document.getElementById("drvTable").innerHTML = drvStandings.slice(0, 12).map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} — ${d.pts}</li>`).join("");
+      save();
+      render();
+    }
+
+    function upgradeWithXp(key) {
+      const cost = 100 * state.upgrades[key];
+      if (state.xp < cost) {
+        document.getElementById("statusBanner").textContent = `Pas assez de XP flamme violette (${cost} XP requis).`;
+        return;
+      }
+      state.xp -= cost;
+      state.upgrades[key] += 1;
       save();
       render();
     }
@@ -596,17 +710,17 @@
         box.innerHTML = ICONS.map(ic => {
           const owned = state.unlockedIds.has(ic.id);
           const r = rarity(ic.ovr);
-          return `<div class="col-card ${owned ? "owned" : ""} ${r.key}"><b>${ic.emoji} ${ic.name}</b><br>${ic.year} · ${ic.ovr} OVR</div>`;
+          return `<div class="col-card ${owned ? "owned" : ""} ${r.key}"><b>${ic.name}</b><br>${ic.year} · ${ic.ovr} OVR</div>`;
         }).join("");
       } else if (state.activeTab === "heritage") {
-        title.textContent = `HERITAGE CHRONO (${state.chronoDone.length}/77 seasons)`;
+        title.textContent = `HERITAGE CHRONO (${state.chronoDone.length}/77)`;
         box.innerHTML = Array.from({ length: 77 }, (_, i) => 1950 + i).map(y => {
           const done = state.chronoDone.includes(y);
           return `<div class="col-card ${done ? "owned gold" : ""}"><b>${y}</b> · ${done ? "DONE" : "OPEN"}</div>`;
         }).join("");
       } else {
         title.textContent = `RESERVES (${state.reserves.length})`;
-        box.innerHTML = state.reserves.map(c => `<div class="col-card owned ${rarity(c.ovr).key}"><b>${c.emoji} ${c.name}</b><br>${c.role.toUpperCase()} · ${c.ovr}</div>`).join("");
+        box.innerHTML = state.reserves.map(c => `<div class="col-card owned ${rarity(c.ovr).key}"><b>${c.name}</b><br>${c.role.toUpperCase()} · ${c.ovr}</div>`).join("");
       }
     }
 
@@ -615,43 +729,44 @@
       document.getElementById("seasonPill").textContent = `F1 ${activeYear}`;
       document.getElementById("iconCountPill").textContent = `Icons: ${ICONS.filter(i => state.unlockedIds.has(i.id)).length}`;
       document.getElementById("crPill").textContent = `${state.credits} CR`;
+      document.getElementById("xpVal").textContent = state.xp;
       document.getElementById("chronoBar").style.display = state.mode === "chrono" ? "flex" : "none";
-      document.getElementById("chronoLabel").textContent = `Chrono ${state.chronoYear} / 2026 (${state.chronoDone.length} terminées)`;
-      document.getElementById("upgCarBtn").textContent = `Châssis Lv.${state.upgrades.car} (${250 * state.upgrades.car})`;
-      document.getElementById("upgEngBtn").textContent = `Moteur Lv.${state.upgrades.eng} (${250 * state.upgrades.eng})`;
-      document.getElementById("upgStaffBtn").textContent = `Staff Lv.${state.upgrades.staff} (${250 * state.upgrades.staff})`;
+      document.getElementById("chronoLabel").textContent = `Chrono ${state.chronoYear} / 2026 (${state.chronoDone.length} terminees)`;
+      document.getElementById("upgCarBtn").innerHTML = `<span class="flame-violet">🔥</span> Chassis Lv.${state.upgrades.car} (${100 * state.upgrades.car} XP)`;
+      document.getElementById("upgEngBtn").innerHTML = `<span class="flame-violet">🔥</span> Moteur Lv.${state.upgrades.eng} (${100 * state.upgrades.eng} XP)`;
+      document.getElementById("upgStaffBtn").innerHTML = `<span class="flame-violet">🔥</span> Staff Lv.${state.upgrades.staff} (${100 * state.upgrades.staff} XP)`;
       const avg = Math.round(Object.values(state.cards).reduce((a, c) => a + (c?.ovr || 0), 0) / 6);
       document.getElementById("ratingBtn").textContent = `Rating: ${avg || "--"}`;
       renderCircuits();
+      renderShop();
       renderCards();
       renderSideDrawer();
     }
 
     document.getElementById("newCircuitsBtn").addEventListener("click", () => {
-      state.circuits = [pick(CIRCUITS), pick(CIRCUITS), pick(CIRCUITS)];
+      const pool = state.ownedTracks.length >= 3 ? state.ownedTracks : CIRCUITS.map(c => c.id);
+      state.circuits = [pick(pool), pick(pool), pick(pool)];
+      save();
       renderCircuits();
+    });
+    document.getElementById("toggleShopBtn").addEventListener("click", () => {
+      document.getElementById("shopDrawer").classList.toggle("show");
     });
     document.getElementById("lockStopBtn").addEventListener("click", () => {
       state.spinning = false;
       document.getElementById("statusBanner").textContent = "Draft locked.";
       save();
     });
-    document.getElementById("replayBtn").addEventListener("click", () => spinDraft(2000));
+    document.getElementById("recruitBtn").addEventListener("click", recruitDraft);
+    document.getElementById("replayBtn").addEventListener("click", () => spinDraft(1800));
     document.getElementById("raceWeekendBtn").addEventListener("click", () => raceWeekend(false));
     document.getElementById("chronoRaceBtn").addEventListener("click", () => raceWeekend(true));
     document.getElementById("chronoPrevBtn").addEventListener("click", () => { state.chronoYear = Math.max(1950, state.chronoYear - 1); save(); render(); });
     document.getElementById("chronoNextBtn").addEventListener("click", () => { state.chronoYear = Math.min(2026, state.chronoYear + 1); save(); render(); });
 
-    ["car", "eng", "staff"].forEach(k => {
-      document.getElementById(`upg${k[0].toUpperCase() + k.slice(1)}Btn`).addEventListener("click", () => {
-        const cost = 250 * state.upgrades[k];
-        if (state.credits < cost) return;
-        state.credits -= cost;
-        state.upgrades[k] += 1;
-        save();
-        render();
-      });
-    });
+    document.getElementById("upgCarBtn").addEventListener("click", () => upgradeWithXp("car"));
+    document.getElementById("upgEngBtn").addEventListener("click", () => upgradeWithXp("eng"));
+    document.getElementById("upgStaffBtn").addEventListener("click", () => upgradeWithXp("staff"));
 
     document.getElementById("modeDraftBtn").addEventListener("click", () => {
       state.mode = "draft";
