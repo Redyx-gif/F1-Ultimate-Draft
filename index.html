@@ -130,7 +130,7 @@
     .track-name { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.3px; }
     .track-svg { width: 100%; height: 48px; display: block; margin: 2px auto; }
     .track-laps { font-size: 0.68rem; font-weight: 800; color: #334155; }
-    .track-res { font-size: 0.65rem; font-weight: 900; color: #b91c1c; min-height: 14px; }
+    .track-res { font-size: 0.64rem; font-weight: 900; color: #b91c1c; min-height: 14px; }
 
     .mid-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     @media (max-width: 600px) { .mid-controls { grid-template-columns: 1fr; } }
@@ -175,7 +175,7 @@
     .dcard-top { display: flex; justify-content: space-between; align-items: flex-start; font-weight: 900; }
     .dcard-ovr { background: #0f172a; color: #fff; font-size: 0.76rem; padding: 2px 6px; border-radius: 6px; }
     .dcard-badge { font-size: 0.62rem; padding: 2px 5px; border-radius: 6px; background: #e2e8f0; color: #0f172a; }
-    .dcard-art { text-align: center; font-size: 1.55rem; font-weight: 900; margin: 2px 0; }
+    .dcard-art { text-align: center; font-size: 1.45rem; font-weight: 900; margin: 2px 0; }
     .dcard-rar {
       text-align: center;
       font-size: 0.6rem;
@@ -210,7 +210,7 @@
       border-radius: 10px;
       padding: 8px;
       font-size: 0.74rem;
-      max-height: 190px;
+      max-height: 200px;
       overflow-y: auto;
       line-height: 1.45;
     }
@@ -274,7 +274,7 @@
         <div class="top-group">
           <button class="btn-mini" id="raceWeekendBtn" type="button">Race Weekend</button>
           <span class="pill gold" id="crPill">300 CR</span>
-          <span class="pill xp" id="xpPill"><span class="flame-violet">🔥</span> <span id="xpVal">150</span> XP</span>
+          <span class="pill xp" id="xpPill"><span class="flame-violet">&#128293;</span> <span id="xpVal">150</span> XP</span>
         </div>
       </div>
 
@@ -291,8 +291,8 @@
 
       <div class="drawer" id="shopDrawer">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b>Acheter des circuits (Crédits CR)</b>
-          <span style="font-size:.72rem;color:#fde68a;">Clic sur un circuit acheté pour l'équiper</span>
+          <b>Acheter des circuits (Credits CR)</b>
+          <span style="font-size:.72rem;color:#fde68a;">Clic sur un circuit achete pour l'equiper</span>
         </div>
         <div class="shop-grid" id="shopGrid"></div>
       </div>
@@ -319,9 +319,9 @@
             </div>
           </div>
           <div class="upg-row">
-            <button class="upg-btn" id="upgCarBtn" type="button"><span class="flame-violet">🔥</span> Chassis Lv.1 (100 XP)</button>
-            <button class="upg-btn" id="upgEngBtn" type="button"><span class="flame-violet">🔥</span> Moteur Lv.1 (100 XP)</button>
-            <button class="upg-btn" id="upgStaffBtn" type="button"><span class="flame-violet">🔥</span> Staff Lv.1 (100 XP)</button>
+            <button class="upg-btn" id="upgCarBtn" type="button"><span class="flame-violet">&#128293;</span> Chassis Lv.1 (100 XP)</button>
+            <button class="upg-btn" id="upgEngBtn" type="button"><span class="flame-violet">&#128293;</span> Moteur Lv.1 (100 XP)</button>
+            <button class="upg-btn" id="upgStaffBtn" type="button"><span class="flame-violet">&#128293;</span> Staff Lv.1 (100 XP)</button>
           </div>
         </div>
 
@@ -355,7 +355,7 @@
   </div>
 
   <script>
-    const SAVE_KEY = "f1_draft_chrono_dual_currency_v1";
+    const SAVE_KEY = "f1_draft_chrono_final_v1";
 
     const ICONS = [
       { id: "senna_88", name: "Ayrton Senna", role: "d1", team: "McLaren", year: 1988, ovr: 100, emoji: "BR" },
@@ -389,7 +389,11 @@
       { id: "monaco", name: "MONACO", laps: 78, price: 320, d: "M14 38 L14 14 L64 14 L64 24 L114 24 L114 40 L52 40 L38 30 Z" }
     ];
 
-    const DRIVERS_POOL = ["Max Verstappen", "Charles Leclerc", "Lando Norris", "Oscar Piastri", "George Russell", "Nico Hulkenberg", "Carlos Sainz", "Pierre Gasly", "Esteban Ocon", "Alex Albon"];
+    const DRIVERS_POOL = [
+      "Max Verstappen", "Charles Leclerc", "Lando Norris", "Oscar Piastri",
+      "George Russell", "Nico Hulkenberg", "Carlos Sainz", "Pierre Gasly",
+      "Esteban Ocon", "Alex Albon", "Fernando Alonso", "Lewis Hamilton"
+    ];
     const PRINCIPALS_POOL = ["Frederic Vasseur", "Toto Wolff", "Christian Horner", "Andrea Stella", "James Vowles"];
     const ENGINES_POOL = ["Ferrari", "Mercedes", "Honda RBPT", "Renault", "Cadillac"];
     const LIVERIES_POOL = ["Ferrari", "McLaren", "Red Bull", "Mercedes", "Williams", "Racing Bulls (VCARB)"];
@@ -454,12 +458,15 @@
       } catch { return false; }
     }
 
-    function rollCard(role, year) {
-      const iconPool = ICONS.filter(c => c.role === role);
+    function rollCard(role, year, excludeName = null) {
+      const iconPool = ICONS.filter(c => c.role === role && c.name !== excludeName);
       const iconChance = (year === 1988 || year === 1992 || year === 2004) ? 0.34 : 0.18;
       if (iconPool.length && Math.random() < iconChance) return { ...pick(iconPool) };
       const ovr = rand(56, 90);
-      if (role === "d1" || role === "d2") return { id: `${role}_${year}_${Math.random()}`, name: pick(DRIVERS_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "DRV" };
+      if (role === "d1" || role === "d2") {
+        const candidates = DRIVERS_POOL.filter(n => n !== excludeName);
+        return { id: `${role}_${year}_${Math.random()}`, name: pick(candidates), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "DRV" };
+      }
       if (role === "principal") return { id: `p_${year}_${Math.random()}`, name: pick(PRINCIPALS_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "TP" };
       if (role === "engine") return { id: `e_${year}_${Math.random()}`, name: pick(ENGINES_POOL), role, team: pick(ENGINES_POOL), year, ovr, emoji: "ENG" };
       if (role === "livery") return { id: `l_${year}_${Math.random()}`, name: pick(LIVERIES_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "CAR" };
@@ -469,9 +476,16 @@
     function generateDraft(year) {
       const roles = ["d1", "d2", "principal", "engine", "livery", "pitstop"];
       roles.forEach(r => {
-        if (!state.locked[r] || !state.cards[r]) state.cards[r] = rollCard(r, year);
+        if (!state.locked[r] || !state.cards[r]) {
+          const exclude = r === "d2" ? state.cards.d1?.name : null;
+          state.cards[r] = rollCard(r, year, exclude);
+        }
         state.unlockedIds.add(state.cards[r].id);
       });
+      if (state.cards.d1 && state.cards.d2 && state.cards.d1.name === state.cards.d2.name && !state.locked.d2) {
+        state.cards.d2 = rollCard("d2", year, state.cards.d1.name);
+        state.unlockedIds.add(state.cards.d2.id);
+      }
     }
 
     function recruitDraft() {
@@ -601,6 +615,64 @@
       });
     }
 
+    // Strategie de pit stops independante par course, sans arret dans les 18 derniers % du chrono
+    function planRacePitStops(track, weather, staffLv) {
+      const baseStops = track.laps >= 68 ? 2 : (weather === "Rain" ? 3 : 1);
+      const stops = Math.max(1, Math.min(3, baseStops + (Math.random() < 0.25 ? 1 : 0) - (Math.random() < 0.2 ? 1 : 0)));
+      const windows = [];
+      for (let i = 0; i < stops; i++) {
+        const minP = 0.20 + i * (0.50 / stops);
+        const maxP = Math.min(0.74, minP + 0.16);
+        const atPct = minP + Math.random() * Math.max(0.04, maxP - minP);
+        const lossSec = Math.max(14, 24 - staffLv * 0.8 + (Math.random() * 4 - 2));
+        windows.push({ atPct, lossSec, done: false });
+      }
+      return { stops, windows };
+    }
+
+    function simulateTimedRace(entry, track, weather, durationSec = 12) {
+      const totalLaps = track.laps;
+      const staffLv = entry.staffLv || 1;
+      const plan = planRacePitStops(track, weather, staffLv);
+
+      let progress = 0;
+      let penalty = 0;
+      const pitLog = [];
+      const steps = Math.max(20, durationSec * 4);
+
+      for (let s = 1; s <= steps; s++) {
+        const timePct = s / steps;
+        const pace = (entry.ovr * 0.012) + (Math.random() * 0.45);
+        const lapStep = (totalLaps / steps) * (0.76 + pace * 0.30);
+
+        if (timePct < 0.82) {
+          for (const w of plan.windows) {
+            if (!w.done && timePct >= w.atPct) {
+              w.done = true;
+              penalty += w.lossSec * 0.045;
+              pitLog.push(`${Math.round(timePct * 100)}%`);
+            }
+          }
+        }
+        progress += Math.max(0.05, lapStep);
+      }
+
+      const completedLaps = Math.min(totalLaps - 1, Math.floor(progress));
+      const score = progress - penalty + (Math.random() * 1.4 - 0.7);
+      return {
+        name: entry.name,
+        team: entry.team,
+        slot: entry.slot,
+        isMe: !!entry.isMe,
+        progress,
+        completedLaps,
+        totalLaps,
+        pitsDone: plan.windows.filter(w => w.done).length,
+        pitWindowsLabel: pitLog.length ? pitLog.join("/") : "0",
+        score
+      };
+    }
+
     function raceWeekend(fullSeason = false) {
       const y = state.mode === "chrono" ? state.chronoYear : state.year;
       const upgBonus = (state.upgrades.car + state.upgrades.eng + state.upgrades.staff - 3) * 1.4;
@@ -615,6 +687,7 @@
         d2: pick(DRIVERS_POOL),
         d1Ovr: rand(66, 94),
         d2Ovr: rand(62, 90),
+        staffLv: rand(1, 5),
         d1Pts: 0,
         d2Pts: 0
       }));
@@ -625,6 +698,7 @@
         d2: d2Card.name,
         d1Ovr: Math.min(100, d1Card.ovr + carBoost),
         d2Ovr: Math.min(100, d2Card.ovr + carBoost),
+        staffLv: state.upgrades.staff || 1,
         d1Pts: 0,
         d2Pts: 0,
         isMe: true
@@ -638,23 +712,32 @@
       for (let r = 0; r < rounds; r++) {
         const track = getTrack(state.circuits[r % state.circuits.length]);
         const weather = pick(["Dry", "Cloudy", "Rain", "Damp"]);
-        const sc = Math.random() < 0.35 ? "Safety Car lap 24" : "Clean run";
         const runners = [];
+
         allTeams.forEach(t => {
-          runners.push({ team: t, slot: "d1", name: t.d1, score: t.d1Ovr + rand(-14, 14) });
-          runners.push({ team: t, slot: "d2", name: t.d2, score: t.d2Ovr + rand(-14, 14) });
+          runners.push(simulateTimedRace({ name: t.d1, team: t, slot: "d1", ovr: t.d1Ovr, staffLv: t.staffLv, isMe: t.isMe }, track, weather, 12));
+          runners.push(simulateTimedRace({ name: t.d2, team: t, slot: "d2", ovr: t.d2Ovr, staffLv: t.staffLv, isMe: t.isMe }, track, weather, 12));
         });
+
         runners.sort((a, b) => b.score - a.score);
         runners.forEach((rn, idx) => {
           const p = ptsTable[idx] || 0;
           if (rn.slot === "d1") rn.team.d1Pts += p;
           else rn.team.d2Pts += p;
         });
-        const myP1 = runners.findIndex(x => x.team.isMe && x.slot === "d1") + 1;
-        const myP2 = runners.findIndex(x => x.team.isMe && x.slot === "d2") + 1;
+
+        const myD1 = runners.find(x => x.isMe && x.slot === "d1");
+        const myD2 = runners.find(x => x.isMe && x.slot === "d2");
+        const myP1 = runners.indexOf(myD1) + 1;
+        const myP2 = runners.indexOf(myD2) + 1;
+
         const resEl = document.getElementById(`res_${track.id}`);
-        if (resEl) resEl.textContent = `D1 P${myP1} · D2 P${myP2}`;
-        logs.push(`<b>${track.name}</b> (${weather}, ${sc}) -> Winner: <b>${runners[0].name}</b> | You: D1 P${myP1}, D2 P${myP2}`);
+        if (resEl) resEl.textContent = `D1 P${myP1} (${myD1.completedLaps}/${track.laps}) · D2 P${myP2}`;
+
+        logs.push(
+          `<b>${track.name}</b> [${weather}] chrono coupe -> 1er <b>${runners[0].name}</b> (${runners[0].completedLaps}/${track.laps} t) | ` +
+          `You: D1 P${myP1} (${myD1.pitsDone} pit @ ${myD1.pitWindowsLabel}%), D2 P${myP2} (${myD2.pitsDone} pit @ ${myD2.pitWindowsLabel}%)`
+        );
       }
 
       const conStandings = allTeams.map(t => ({
@@ -732,9 +815,9 @@
       document.getElementById("xpVal").textContent = state.xp;
       document.getElementById("chronoBar").style.display = state.mode === "chrono" ? "flex" : "none";
       document.getElementById("chronoLabel").textContent = `Chrono ${state.chronoYear} / 2026 (${state.chronoDone.length} terminees)`;
-      document.getElementById("upgCarBtn").innerHTML = `<span class="flame-violet">🔥</span> Chassis Lv.${state.upgrades.car} (${100 * state.upgrades.car} XP)`;
-      document.getElementById("upgEngBtn").innerHTML = `<span class="flame-violet">🔥</span> Moteur Lv.${state.upgrades.eng} (${100 * state.upgrades.eng} XP)`;
-      document.getElementById("upgStaffBtn").innerHTML = `<span class="flame-violet">🔥</span> Staff Lv.${state.upgrades.staff} (${100 * state.upgrades.staff} XP)`;
+      document.getElementById("upgCarBtn").innerHTML = `<span class="flame-violet">&#128293;</span> Chassis Lv.${state.upgrades.car} (${100 * state.upgrades.car} XP)`;
+      document.getElementById("upgEngBtn").innerHTML = `<span class="flame-violet">&#128293;</span> Moteur Lv.${state.upgrades.eng} (${100 * state.upgrades.eng} XP)`;
+      document.getElementById("upgStaffBtn").innerHTML = `<span class="flame-violet">&#128293;</span> Staff Lv.${state.upgrades.staff} (${100 * state.upgrades.staff} XP)`;
       const avg = Math.round(Object.values(state.cards).reduce((a, c) => a + (c?.ovr || 0), 0) / 6);
       document.getElementById("ratingBtn").textContent = `Rating: ${avg || "--"}`;
       renderCircuits();
