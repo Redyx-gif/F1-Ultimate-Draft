@@ -620,6 +620,14 @@
   </div>
 
   <script>
+    window.addEventListener("error", (e) => {
+      const sb = document.getElementById("statusBar");
+      const rt = document.getElementById("raceTicker");
+      const msg = `JS Error: ${e.message || "unknown"} (L${e.lineno || "?"})`;
+      if (sb) sb.textContent = msg;
+      if (rt) rt.textContent = msg;
+    });
+
     const LEGACY_STORAGE_KEYS = [
       "f1_2026_icons_save_v1", "f1_2026_icons_save_v2",
       "f1_2026_icons_save_v3", "f1_2026_icons_save_v4", "f1_2026_icons_save_v5"
@@ -1168,46 +1176,35 @@
     const ctx = raceCanvas.getContext("2d");
 
     function samplePathPoints(pathStr, count = 240) {
-      const nums = (pathStr || "").match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
-      const anchors = [];
-      for (let i = 0; i + 1 < nums.length; i += 2) {
-        if (Number.isFinite(nums[i]) && Number.isFinite(nums[i + 1])) {
-          anchors.push({ x: nums[i], y: nums[i + 1] });
+      try {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", "0");
+        svg.setAttribute("height", "0");
+        svg.style.position = "absolute";
+        svg.style.opacity = "0";
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", pathStr);
+        svg.appendChild(p);
+        document.body.appendChild(svg);
+        const len = p.getTotalLength();
+        const pts = [];
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (let i = 0; i < count; i++) {
+          const pt = p.getPointAtLength((i / count) * len);
+          pts.push(pt);
+          minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+          minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
         }
-      }
-      if (anchors.length < 3) {
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          anchors.push({ x: 32 + Math.cos(a) * 20, y: 18 + Math.sin(a) * 10 });
+        svg.remove();
+        if (pts.length && Number.isFinite(len) && len > 0) {
+          return { pts, bounds: { minX, maxX, minY, maxY } };
         }
-      }
-      const segLens = [];
-      let totalLen = 0;
-      for (let i = 0; i < anchors.length; i++) {
-        const a = anchors[i];
-        const b = anchors[(i + 1) % anchors.length];
-        const d = Math.hypot(b.x - a.x, b.y - a.y) || 0.001;
-        segLens.push(d);
-        totalLen += d;
-      }
-      const pts = [];
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      for (let i = 0; i < count; i++) {
-        let dist = (i / count) * totalLen;
-        let s = 0;
-        while (s < segLens.length - 1 && dist > segLens[s]) {
-          dist -= segLens[s];
-          s++;
-        }
-        const a = anchors[s];
-        const b = anchors[(s + 1) % anchors.length];
-        const t = Math.min(1, dist / segLens[s]);
-        const pt = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-        pts.push(pt);
-        minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
-        minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
-      }
-      return { pts, bounds: { minX, maxX, minY, maxY } };
+      } catch {}
+      const pts = Array.from({ length: count }, (_, i) => {
+        const a = (i / count) * Math.PI * 2;
+        return { x: 32 + Math.cos(a) * 20, y: 18 + Math.sin(a) * 10 };
+      });
+      return { pts, bounds: { minX: 12, maxX: 52, minY: 8, maxY: 28 } };
     }
 
     function createGpContext(circuit, gpIndex, carAndEngineAvg, trackBonus, relicBonus) {
@@ -1262,4 +1259,376 @@
         const modal = document.getElementById("podiumModal");
         const stage = document.getElementById("podiumStage");
         const countdown = document.getElementById("podiumCountdown");
-        const top3 = [teamTable[1
+        const top3 = [teamTable[1], teamTable[0], teamTable[2]].filter(Boolean);
+        const cls = ["podium-2", "podium-1", "podium-3"];
+        const medals = ["2nd", "1st", "3rd"];
+        stage.innerHTML = top3.map((t, i) => `
+          <div class="podium-step ${cls[i]}">
+            <div>${medals[i]}</div>
+            <div>${t.code}</div>
+            <div class="podium-pts">${t.pts} pts</div>
+          </div>
+        `).join("");
+        modal.classList.add("open");
+        const start = performance.now();
+        function tick(now) {
+          const rem = Math.max(0, 4 - (now - start) / 1000);
+          countdown.textContent = `${rem.toFixed(1)}s`;
+          if (rem <= 0) {
+            modal.classList.remove("open");
+            resolve();
+          } else {
+            requestAnimationFrame(tick);
+          }
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function runAnimatedSeason() {
+      state.mode = "racing";
+      render();
+
+      const trackBonus = state.heritageEquipped.circuit ? 2 : 0;
+      const relicBonus = state.heritageEquipped.relic ? 2 : 0;
+      const carAndEngineAvg = (state.picks.livery.score + state.picks.engine.score + state.picks.pitstops.score + state.picks.principal.score) / 4;
+      const effAvg = Math.min(100, Math.round(ALL_SLOTS.reduce((a, s) => a + state.picks[s.key].score, 0) / ALL_SLOTS.length) + trackBonus + relicBonus);
+      const ptsTable = { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 };
+
+      const drivers22 = build22Drivers();
+      const driverPts = new Map(drivers22.map((_, idx) => [idx, 0]));
+      const teamPtsMap = new Map(TEAMS_2026.map(t => [t.code, 0]));
+      const hasHeritageCar = !!state.picks.livery?.isHeritage;
+      const myTeamCode = state.picks.livery?.team || "HER";
+      const myTeamName = state.picks.livery?.name || "Heritage Team";
+      if (hasHeritageCar && !teamPtsMap.has(myTeamCode)) teamPtsMap.set(myTeamCode, 0);
+
+      let myTeamTotal = 0;
+      let completedLapsFactor = 0;
+
+      const runPhase = (circuit, ctxGp, cars, mode, durationMs) => new Promise((resolve) => {
+        const phasePill = document.getElementById("phasePill");
+        const posTitle = document.getElementById("posBoardTitle");
+        const totalRaceLaps = circuit.laps || 56;
+        const qualiLaps = 6;
+        phasePill.textContent = mode === "quali" ? "QUALI 10s" : `TIME ${Math.round(durationMs / 1000)}s`;
+        phasePill.className = `phase-pill ${mode === "race" ? "race" : ""}`;
+        posTitle.textContent = mode === "quali" ? "QUALI LIVE" : "RACE LIVE";
+
+        const { pts, bounds } = samplePathPoints(circuit.path, 240);
+        const w = Math.max(1, bounds.maxX - bounds.minX);
+        const h = Math.max(1, bounds.maxY - bounds.minY);
+        const scale = Math.min((raceCanvas.width - 70) / w, (raceCanvas.height - 80) / h);
+        const ox = (raceCanvas.width - w * scale) / 2 - bounds.minX * scale;
+        const oy = (raceCanvas.height - h * scale) / 2 - bounds.minY * scale;
+
+        const durationSec = durationMs / 1000;
+        const lapPaceScale = Math.sqrt(totalRaceLaps / 56);
+        const baseLapsPerSec = mode === "quali" ? qualiLaps / durationSec : ((totalRaceLaps * 0.88) / durationSec) * lapPaceScale;
+        const start = performance.now();
+        let lastBoard = 0;
+        let done = false;
+
+        function finish() {
+          if (done) return;
+          done = true;
+          cancelAnimationFrame(raceRaf);
+          const ranked = [...cars].sort((a, b) => (b.laps + b.prog - b.pitPenalty) - (a.laps + a.prog - a.pitPenalty));
+          resolve(ranked);
+        }
+
+        skipCurrentPhase = finish;
+
+        function frame(now) {
+          const elapsed = now - start;
+          const timePct = Math.min(1, elapsed / durationMs);
+          const rem = Math.max(0, (durationMs - elapsed) / 1000).toFixed(1);
+          document.getElementById("raceTimer").textContent = `${rem}s`;
+
+          if (mode === "race" && timePct < 0.82) {
+            ["D1", "D2"].forEach(slotTag => {
+              if (pitQueue[slotTag] > 0) {
+                const car = cars.find(c => c.mineSlot === slotTag);
+                if (car && car.pitTimer <= 0) {
+                  pitQueue[slotTag] -= 1;
+                  car.pitTimer = 0.85;
+                  car.pitPenalty += 0.35;
+                  car.pitBoost = 0.22;
+                  car.pitIndex += 1;
+                }
+              }
+            });
+          } else if (timePct >= 0.82) {
+            pitQueue.D1 = 0;
+            pitQueue.D2 = 0;
+          }
+
+          ctx.clearRect(0, 0, raceCanvas.width, raceCanvas.height);
+          ctx.save();
+          ctx.beginPath();
+          pts.forEach((pt, k) => {
+            const x = pt.x * scale + ox, y = pt.y * scale + oy;
+            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 13; ctx.stroke();
+          ctx.strokeStyle = "#64748b"; ctx.lineWidth = 4; ctx.stroke();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(245,197,66,0.55)"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.setLineDash([]);
+
+          cars.forEach(c => {
+            if (c.battleCooldown > 0) c.battleCooldown -= 0.016;
+            if (c.pitTimer > 0) {
+              c.pitTimer -= 0.016;
+            } else {
+              const ratingFactor = (c.perf - 80) * 0.008;
+              const boost = c.pitBoost > 0 ? (c.pitBoost = Math.max(0, c.pitBoost - 0.04), 0.35) : 0;
+              const jitter = (Math.random() - 0.5) * (mode === "quali" ? 0.32 : 0.16);
+              const lapsDelta = Math.max(0.22, baseLapsPerSec + ratingFactor + boost + jitter) * 0.016;
+              c.prog += lapsDelta;
+              if (c.prog >= 1) { c.prog -= 1; c.laps += 1; }
+
+              if (mode === "race" && timePct < 0.82 && c.pitIndex < c.pitStops.length) {
+                if (timePct >= c.pitStops[c.pitIndex]) {
+                  c.pitIndex += 1;
+                  c.pitTimer = 0.75;
+                  c.pitPenalty += 0.25;
+                }
+              }
+            }
+          });
+
+          const ranked = [...cars].sort((a, b) => (b.laps + b.prog - b.pitPenalty) - (a.laps + a.prog - a.pitPenalty));
+
+          if (mode === "race") {
+            for (let i = 0; i < ranked.length - 1; i++) {
+              const a = ranked[i], b = ranked[i + 1];
+              const gap = (a.laps + a.prog) - (b.laps + b.prog);
+              if (gap < 0.045 && a.pitTimer <= 0 && b.pitTimer <= 0 && b.battleCooldown <= 0) {
+                if (b.perf + (Math.random() * 14 - 7) > a.perf + 3) {
+                  const tmp = a.prog;
+                  a.prog = Math.max(0, b.prog - 0.02);
+                  b.prog = Math.min(0.99, tmp + 0.02);
+                  b.battleCooldown = 1.4;
+                }
+              }
+            }
+          }
+
+          ranked.forEach((c, pos) => {
+            const pIdx = Math.floor(c.prog * pts.length) % pts.length;
+            const pt = pts[pIdx];
+            const pitOffset = c.pitTimer > 0 ? 11 : 0;
+            const x = pt.x * scale + ox, y = pt.y * scale + oy + pitOffset;
+            ctx.beginPath();
+            ctx.arc(x, y, c.isMine ? 5.5 : 4, 0, Math.PI * 2);
+            ctx.fillStyle = c.color; ctx.fill();
+            ctx.lineWidth = c.isMine ? 2 : 1;
+            ctx.strokeStyle = c.isMine ? "#facc15" : "#0b0f1b";
+            ctx.stroke();
+            if (pos < 8 || c.isMine) {
+              ctx.fillStyle = c.isMine ? "#facc15" : "#e2e8f0";
+              ctx.font = "bold 9px system-ui";
+              ctx.fillText(c.pitTimer > 0 ? "PIT" : c.tag, x + 7, y + 3);
+            }
+          });
+          ctx.restore();
+
+          if (now - lastBoard > 160 || elapsed === 0) {
+            lastBoard = now;
+            document.getElementById("posBoardList").innerHTML = ranked.slice(0, 14).map((c, rIdx) => {
+              const badge = c.pitTimer > 0 ? '<span class="pos-pit">PIT</span>' : `<span class="pos-strat">${c.pitIndex}/${c.stopsPlanned}S</span>`;
+              return `<div class="pos-row ${c.isMine ? "me" : ""}"><span>${rIdx + 1}</span><span class="pos-dot" style="background:${c.color}"></span><span>${c.tag}</span>${badge}</div>`;
+            }).join("");
+            const lapCap = mode === "quali" ? qualiLaps : totalRaceLaps;
+            const lapNum = Math.min(lapCap, Math.max(0, Math.floor(ranked[0].laps + ranked[0].prog)));
+            document.getElementById("raceTicker").textContent = mode === "quali"
+              ? `${ctxGp.mood.label} · Pole: ${ranked[0].tag} (Lap ${lapNum}/${lapCap})`
+              : `${ctxGp.mood.label} · Leader: ${ranked[0].tag} · Time-cut Lap ${lapNum}/${lapCap}`;
+          }
+
+          if (elapsed >= durationMs) finish();
+          else raceRaf = requestAnimationFrame(frame);
+        }
+
+        raceRaf = requestAnimationFrame(frame);
+      });
+
+      (async () => {
+        try {
+          for (let i = 0; i < 3; i++) {
+            state.results[i] = { running: true };
+            render();
+            pitQueue = { D1: 0, D2: 0 };
+            const circuit = state.circuits[i];
+            const durationMs = 18000;
+            const ctxGp = createGpContext(circuit, i, carAndEngineAvg, trackBonus, relicBonus);
+            document.getElementById("raceTitle").textContent = `GP ${i + 1}/3 — ${circuit.name}`;
+            raceModal.classList.add("open");
+
+            const cars = buildGpCars(drivers22, ctxGp);
+            const qualiOrder = await runPhase(circuit, ctxGp, cars, "quali", 10000);
+
+            qualiOrder.forEach((c, gridPos) => {
+              c.prog = ((22 - gridPos) / 22) * 0.14;
+              c.laps = 0;
+              c.pitIndex = 0;
+              c.pitTimer = 0;
+              c.pitPenalty = 0;
+              c.pitBoost = 0;
+              c.battleCooldown = 0;
+            });
+
+            const raceOrder = await runPhase(circuit, ctxGp, cars, "race", durationMs);
+            raceModal.classList.remove("open");
+
+            const lapRatio = (circuit.laps || 56) / 56;
+            completedLapsFactor += lapRatio;
+
+            let p1 = 22, p2 = 22, gpPts = 0;
+            raceOrder.forEach((c, pos) => {
+              const rank = pos + 1;
+              const pts = Math.round((ptsTable[rank] || 0) * (0.9 + lapRatio * 0.1));
+              driverPts.set(c.idx, (driverPts.get(c.idx) || 0) + pts);
+              if (c.isMine) {
+                gpPts += pts;
+                teamPtsMap.set(myTeamCode, (teamPtsMap.get(myTeamCode) || 0) + pts);
+                if (rank < p1) { p2 = p1; p1 = rank; }
+                else if (rank < p2) { p2 = rank; }
+              } else {
+                teamPtsMap.set(c.team, (teamPtsMap.get(c.team) || 0) + pts);
+              }
+            });
+            myTeamTotal += gpPts;
+            const leaderLaps = Math.min(circuit.laps || 56, Math.floor(raceOrder[0].laps + raceOrder[0].prog));
+            state.results[i] = { p1, p2, pts: gpPts, cutLaps: leaderLaps };
+            render();
+          }
+
+          const teamTable = [
+            ...TEAMS_2026.map(t => ({
+              name: t.name,
+              code: t.code,
+              pts: teamPtsMap.get(t.code) || 0,
+              isMe: !hasHeritageCar && t.code === myTeamCode
+            })),
+            ...(hasHeritageCar ? [{
+              name: myTeamName,
+              code: myTeamCode,
+              pts: myTeamTotal,
+              isMe: true
+            }] : [])
+          ].sort((a, b) => b.pts - a.pts);
+
+          document.getElementById("constructorsHeading").textContent = `Constructors (${teamTable.length})`;
+
+          await showPodium4s(teamTable);
+
+          state.mode = "done";
+          const driverStandings = drivers22.map((d, idx) => ({
+            name: d.name, pts: driverPts.get(idx) || 0, isMe: !!d.isMine
+          })).sort((a, b) => b.pts - a.pts);
+
+          const teamRank = Math.max(1, teamTable.findIndex(t => t.isMe) + 1);
+          const bestDriverRank = Math.max(1, driverStandings.findIndex(d => d.isMe) + 1);
+
+          const constructorReward = teamRank === 1 ? 150 : teamRank <= 3 ? 75 : 30;
+          const driverReward = bestDriverRank === 1 ? 120 : bestDriverRank <= 3 ? 60 : 25;
+          const lapBonusCr = Math.round(completedLapsFactor * 8);
+          const totalReward = constructorReward + driverReward + lapBonusCr;
+
+          state.credits += totalReward;
+          renderAllShops();
+
+          document.getElementById("standingsTitle").textContent = `Standings — Team #${teamRank} (${myTeamTotal} pts) · Best Driver #${bestDriverRank}`;
+          document.getElementById("rewardLine").textContent = `💰 +${totalReward} CR (Team +${constructorReward} · Driver +${driverReward} · Laps +${lapBonusCr})`;
+          document.getElementById("teamStandings").innerHTML = teamTable.map(t => `<li class="${t.isMe ? "me" : ""}">${t.code} — ${t.pts} pts</li>`).join("");
+          document.getElementById("driverStandings").innerHTML = driverStandings.map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} — ${d.pts}</li>`).join("");
+          document.getElementById("standingsPanel").className = "standings-panel show";
+          document.getElementById("ratingBtn").textContent = `Rating: ${effAvg}/100`;
+          render();
+        } catch (err) {
+          document.getElementById("raceTicker").textContent = `Error: ${err?.message || err}`;
+          await new Promise(r => setTimeout(r, 2500));
+        } finally {
+          cancelAnimationFrame(raceRaf);
+          raceModal.classList.remove("open");
+          if (state.mode === "racing") state.mode = "done";
+          render();
+        }
+      })();
+    }
+
+    document.getElementById("pitD1Btn").addEventListener("click", () => {
+      pitQueue.D1 += 1;
+      document.getElementById("raceTicker").textContent = "🛠️ Pit stop ordered for D1!";
+    });
+    document.getElementById("pitD2Btn").addEventListener("click", () => {
+      pitQueue.D2 += 1;
+      document.getElementById("raceTicker").textContent = "🛠️ Pit stop ordered for D2!";
+    });
+    document.getElementById("skipRaceBtn").addEventListener("click", () => {
+      if (skipCurrentPhase) skipCurrentPhase();
+    });
+
+    function renderSlot(slot) {
+      const item = state.picks[slot.key];
+      const rar = getRarity(item.score);
+      const locked = state.locked[slot.key];
+      const pickable = state.mode === "pick" && !locked;
+      const cls = [rar.cls, locked ? "locked" : "", pickable ? "pickable" : ""].filter(Boolean).join(" ");
+      return `<div class="slot-wrap"><div class="slot-label">${slot.label}</div><div class="slot-name">${item.name}</div><div class="card ${cls}" data-key="${slot.key}"><div class="card-ovr">${item.score}</div><div class="card-inner">${renderArt(slot.kind, item)}</div><div class="card-tag">${locked ? "LOCK" : pickable ? "PICK" : rar.label}</div></div></div>`;
+    }
+
+    function render() {
+      const status = document.getElementById("statusBar");
+      const stopBtn = document.getElementById("stopBtn");
+      status.textContent = state.mode === "spin" ? "Spinning — press LOCK / STOP." : state.mode === "pick" ? "Click ONE gold card to lock." : state.mode === "racing" ? "Quali / GP 2026 live..." : "Season finished!";
+      stopBtn.disabled = state.mode !== "spin";
+
+      document.getElementById("circuitsRow").innerHTML = state.circuits.map((c, i) => {
+        const r = state.results[i];
+        const info = r?.running ? "Live..." : r ? `P${r.p1}/P${r.p2} (${r.cutLaps}/${c.laps || 56}L)` : "—";
+        const chic = c.chicane ? `<path d="${c.chicane}" fill="none" stroke="#e10600" stroke-width="1.6"/>` : "";
+        return `<div class="circuit-box ${c.isClassic ? "classic" : ""} ${r && !r.running ? "done" : ""}"><div class="circuit-name">${c.name}</div><svg viewBox="0 0 62 30" width="62" height="30"><path d="${c.path}" fill="none" stroke="#0f172a" stroke-width="2.6"/>${chic}</svg><div class="circuit-laps">${c.laps || 56} laps</div><div class="circuit-pts">${info}</div></div>`;
+      }).join("");
+
+      document.getElementById("rowTop").innerHTML = TOP_SLOTS.map(renderSlot).join("");
+      document.getElementById("rowBottom").innerHTML = BOTTOM_SLOTS.map(renderSlot).join("");
+      document.querySelectorAll(".card").forEach(el => { el.onclick = () => onCardClick(el.dataset.key); });
+    }
+
+    const iconsBackdrop = document.getElementById("iconsBackdrop");
+    const heritageBackdrop = document.getElementById("heritageBackdrop");
+    const reservesBackdrop = document.getElementById("reservesBackdrop");
+
+    document.getElementById("openIconsBtn").addEventListener("click", () => { renderIconsShop(); iconsBackdrop.classList.add("open"); });
+    document.getElementById("closeIconsBtn").addEventListener("click", () => iconsBackdrop.classList.remove("open"));
+    iconsBackdrop.addEventListener("click", e => { if (e.target === iconsBackdrop) iconsBackdrop.classList.remove("open"); });
+
+    document.getElementById("openHeritageBtn").addEventListener("click", () => { renderHeritageShop(); heritageBackdrop.classList.add("open"); });
+    document.getElementById("closeHeritageBtn").addEventListener("click", () => heritageBackdrop.classList.remove("open"));
+    heritageBackdrop.addEventListener("click", e => { if (e.target === heritageBackdrop) heritageBackdrop.classList.remove("open"); });
+
+    document.getElementById("openReservesBtn").addEventListener("click", () => { renderReservesShop(); reservesBackdrop.classList.add("open"); });
+    document.getElementById("closeReservesBtn").addEventListener("click", () => reservesBackdrop.classList.remove("open"));
+    reservesBackdrop.addEventListener("click", e => { if (e.target === reservesBackdrop) reservesBackdrop.classList.remove("open"); });
+
+    document.querySelectorAll("#heritageFilters .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#heritageFilters .filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.heritageFilter = btn.dataset.filter;
+        renderHeritageShop();
+      });
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", onStop);
+    document.getElementById("rerollCircuitsBtn").addEventListener("click", rollCircuits);
+    document.getElementById("resetBtn").addEventListener("click", startGame);
+    renderAllShops();
+    startGame();
+  </script>
+</body>
+</html>
