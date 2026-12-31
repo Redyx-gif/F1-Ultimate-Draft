@@ -3,16 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>F1 Ultimate Draft — 1950–2026</title>
+  <title>F1 2026 Ultimate Draft</title>
   <style>
     :root {
       --bg: #17090d;
-      --panel: #0e1320;
-      --line: #2a3754;
+      --line: #2b3855;
       --gold: #f5b82e;
       --red: #e11d1d;
       --green: #16a34a;
-      --blue: #2563eb;
       --bronze: #b45309;
       --silver: #94a3b8;
       --purple: #a855f7;
@@ -39,15 +37,13 @@
     }
     .frame {
       background: linear-gradient(180deg, #101624 0%, #0b0f1a 100%);
-      border: 2px solid #2b3855;
+      border: 2px solid var(--line);
       border-radius: 26px;
       padding: 12px 11px 14px;
       display: flex;
       flex-direction: column;
       gap: 9px;
       box-shadow: 0 22px 60px rgba(0,0,0,.75);
-      position: relative;
-      overflow: hidden;
     }
     .side-tabs {
       display: flex;
@@ -92,18 +88,8 @@
     }
     .pill-season { background: #1e1322; border-color: #e11d48; color: #fff; }
     .pill-icons { background: #3b1354; border-color: #c026d3; color: #f5d0fe; }
+    .pill-cam { background: #141c2e; border-color: #3b4d73; color: #e2e8f0; }
     .pill-cr { background: #1d190c; border-color: var(--gold); color: var(--gold); }
-    .pill-xp {
-      background: #281142;
-      border-color: #c084fc;
-      color: #f3e8ff;
-      box-shadow: 0 0 10px rgba(168,85,247,.35);
-    }
-    .flame-violet {
-      color: #c084fc;
-      filter: hue-rotate(28deg) saturate(1.5);
-      text-shadow: 0 0 8px rgba(168,85,247,.95);
-    }
 
     .circuits-box {
       background: #0c111d;
@@ -111,7 +97,7 @@
       border-radius: 18px;
       padding: 10px 8px;
     }
-    .circuits-title { text-align: center; font-weight: 900; font-size: 0.95rem; margin-bottom: 8px; }
+    .circuits-title { text-align: center; font-weight: 900; font-size: 0.96rem; margin-bottom: 8px; }
     .circuits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .track-card {
       background: #f8fafc;
@@ -121,9 +107,9 @@
       padding: 6px 4px;
       text-align: center;
     }
-    .track-card.owned { border-color: #16a34a; }
+    .track-card.owned { border-color: var(--green); }
     .track-name { font-size: 0.64rem; font-weight: 900; }
-    .track-svg { width: 100%; height: 40px; display: block; margin: 2px auto; }
+    .track-svg { width: 100%; height: 42px; display: block; margin: 2px auto; }
     .track-laps { font-size: 0.64rem; font-weight: 800; color: #334155; }
     .track-res { font-size: 0.58rem; font-weight: 900; color: #b91c1c; min-height: 12px; }
 
@@ -172,7 +158,7 @@
     .card.rar-silver { border-color: var(--silver); }
     .card.rar-gold   { border-color: var(--gold); }
     .card.rar-icon   {
-      border-color: #a855f7;
+      border-color: var(--purple);
       background: linear-gradient(180deg, #faf5ff, #f3e8ff);
       box-shadow: 0 0 14px rgba(168,85,247,.5);
     }
@@ -192,34 +178,21 @@
     .btn-replay { background: var(--red); color: #fff; border: 0; border-radius: 13px; padding: 12px 8px; font-weight: 900; font-size: 0.86rem; cursor: pointer; }
 
     .drawer {
-      display: none;
       background: #0c111d;
       border: 1.5px solid #293652;
       border-radius: 15px;
       padding: 9px;
+      display: flex;
       flex-direction: column;
       gap: 7px;
     }
-    .drawer.show { display: flex; }
-    .sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .upg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .upg-btn {
-      background: linear-gradient(90deg, #6b21a8, #9333ea);
-      color: #fff;
-      border: 1px solid #d8b4fe;
-      border-radius: 9px;
-      padding: 7px 4px;
-      font-size: 0.64rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .log-box { background: #070a12; border: 1px solid #1f2b44; border-radius: 10px; padding: 7px; font-size: 0.68rem; max-height: 150px; overflow-y: auto; line-height: 1.4; }
+    .sub-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .log-box { background: #070a12; border: 1px solid #1f2b44; border-radius: 10px; padding: 7px; font-size: 0.68rem; max-height: 150px; overflow-y: auto; line-height: 1.42; }
     .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.67rem; }
     .tbox { background: #111829; border-radius: 9px; padding: 6px; max-height: 150px; overflow-y: auto; }
     .tbox ol { margin: 0; padding-left: 16px; }
     .me { color: var(--gold); font-weight: 900; }
 
-    /* Panneau plein ecran style Garage & Heritage / Reserve Drivers */
     .sheet-modal {
       display: none;
       position: fixed;
@@ -243,9 +216,6 @@
       gap: 10px;
       align-self: flex-start;
     }
-    .sheet-card.heritage-theme { border-left: 4px solid var(--gold); }
-    .sheet-card.reserves-theme { border-left: 4px solid #38bdf8; }
-    .sheet-card.icons-theme { border-left: 4px solid #c084fc; }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sheet-title { font-size: 1.05rem; font-weight: 900; margin: 0; }
     .sheet-close {
@@ -295,26 +265,26 @@
     <div class="frame">
       <div class="topbar">
         <div style="display:flex;gap:5px;align-items:center;">
-          <button class="pill pill-season" id="modeToggleBtn" type="button">F1 1950</button>
-          <button class="pill pill-icons" id="iconsPillBtn" type="button">Icons: 0</button>
+          <span class="pill pill-season">F1 2026</span>
+          <button class="pill pill-icons" id="iconsPillBtn" type="button">Icons: None</button>
         </div>
         <div style="display:flex;gap:5px;align-items:center;">
-          <span class="pill pill-cr" id="crPill">300 CR</span>
-          <span class="pill pill-xp" id="xpPill"><span class="flame-violet">&#128293;</span><span id="xpVal">150</span></span>
+          <button class="pill pill-cam" id="timerBtn" type="button">⏱ 12s</button>
+          <span class="pill pill-cr" id="crPill">0 CR</span>
         </div>
       </div>
 
       <div class="circuits-box">
-        <div class="circuits-title" id="circuitsTitle">Racing Circuits (1950 Season):</div>
+        <div class="circuits-title">Racing Circuits (2026 Season):</div>
         <div class="circuits-grid" id="circuitsGrid"></div>
       </div>
 
       <div class="mid-row">
-        <button class="mid-btn" id="newCircuitsBtn" type="button">New Circuits</button>
+        <button class="mid-btn" id="newCircuitsBtn" type="button">🎲 New Circuits</button>
         <button class="mid-btn" id="ratingBtn" type="button">Rating: live...</button>
       </div>
 
-      <div class="status-bar" id="statusBar">Pret — Grille 1950 stricte (aucun pilote moderne).</div>
+      <div class="status-bar" id="statusBar">Spinning — press LOCK / STOP.</div>
 
       <div class="row-4" id="row4"></div>
       <div class="row-2" id="row2"></div>
@@ -324,29 +294,13 @@
         <button class="btn-replay" id="replayBtn" type="button">↻ Replay</button>
       </div>
 
-      <div class="drawer show" id="raceDrawer">
+      <div class="drawer">
         <div class="sub-actions">
-          <button class="mid-btn" id="raceBtn" type="button">Race Weekend</button>
-          <button class="mid-btn" id="recruitBtn" type="button">Recruit (100 CR)</button>
+          <button class="mid-btn" id="raceBtn" type="button">🏁 Race</button>
+          <button class="mid-btn" id="recruitBtn" type="button">➕ Recruit (100 CR)</button>
+          <button class="mid-btn" id="garageBtn" type="button">🛠 Garage</button>
         </div>
-
-        <div id="chronoControls" style="display:none;flex-direction:column;gap:5px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.7rem;font-weight:900;">
-            <span id="chronoInfo">Chrono 1950/2026</span>
-            <div style="display:flex;gap:4px;">
-              <button class="mid-btn" style="padding:4px 7px;" id="prevYrBtn" type="button">&lt;</button>
-              <button class="mid-btn" style="padding:4px 7px;" id="nextYrBtn" type="button">&gt;</button>
-              <button class="mid-btn" style="padding:4px 7px;background:#b91c1c;color:#fff;" id="simYearBtn" type="button">Sim Year</button>
-            </div>
-          </div>
-          <div class="upg-grid">
-            <button class="upg-btn" id="upgCarBtn" type="button"><span class="flame-violet">&#128293;</span> Car Lv.1 (100)</button>
-            <button class="upg-btn" id="upgEngBtn" type="button"><span class="flame-violet">&#128293;</span> Eng Lv.1 (100)</button>
-            <button class="upg-btn" id="upgStaffBtn" type="button"><span class="flame-violet">&#128293;</span> Staff Lv.1 (100)</button>
-          </div>
-        </div>
-
-        <div class="log-box" id="raceLog">Points Constructeurs = D1 + D2. Strategie pit stop independante par GP.</div>
+        <div class="log-box" id="raceLog">Fin au chrono (tours partiels). Pit stops independants par GP.</div>
         <div class="tables">
           <div class="tbox"><div style="font-weight:900;color:#7dd3fc;">Constructors (D1+D2)</div><ol id="conList"></ol></div>
           <div class="tbox"><div style="font-weight:900;color:#fde68a;">Drivers</div><ol id="drvList"></ol></div>
@@ -361,7 +315,6 @@
     </div>
   </div>
 
-  <!-- Fenetre plein panneau (Garage & Heritage / Reserve Drivers / Icons) -->
   <div class="sheet-modal" id="sheetModal">
     <div class="sheet-card" id="sheetCard">
       <div class="sheet-head">
@@ -378,114 +331,90 @@
   </div>
 
   <script>
-    const SAVE_KEY = "f1_draft_era_strict_v1";
+    const SAVE_KEY = "f1_2026_draft_simple_v1";
 
-    // Catalogue historique filtre par annee (aucun pilote 2020s en 1950)
-    const ERA_ROSTER = [
-      // 1950s
-      { name: "Giuseppe Farina", minY: 1950, maxY: 1955, ovr: 91, num: 1, suit: "#b91c1c", code: "FAR", icon: true },
-      { name: "Juan Manuel Fangio", minY: 1950, maxY: 1958, ovr: 99, num: 2, suit: "#94a3b8", code: "FAN", icon: true },
-      { name: "Alberto Ascari", minY: 1950, maxY: 1955, ovr: 94, num: 4, suit: "#dc2626", code: "ASC", icon: true },
-      { name: "Stirling Moss", minY: 1951, maxY: 1961, ovr: 93, num: 7, suit: "#15803d", code: "MOS", icon: true },
-      { name: "Mike Hawthorn", minY: 1952, maxY: 1958, ovr: 84, num: 6, suit: "#dc2626", code: "HAW" },
-      { name: "Froilan Gonzalez", minY: 1950, maxY: 1960, ovr: 82, num: 8, suit: "#dc2626", code: "GON" },
-      // 1960s
-      { name: "Jim Clark", minY: 1960, maxY: 1968, ovr: 98, num: 25, suit: "#15803d", code: "CLA", icon: true },
-      { name: "Graham Hill", minY: 1958, maxY: 1975, ovr: 90, num: 10, suit: "#0284c7", code: "HIL" },
-      { name: "Jackie Stewart", minY: 1965, maxY: 1973, ovr: 96, num: 5, suit: "#1d4ed8", code: "STE", icon: true },
-      { name: "John Surtees", minY: 1960, maxY: 1972, ovr: 87, num: 7, suit: "#dc2626", code: "SUR" },
-      // 1970s
-      { name: "Niki Lauda", minY: 1971, maxY: 1985, ovr: 96, num: 12, suit: "#dc2626", code: "LAU", icon: true },
-      { name: "Emerson Fittipaldi", minY: 1970, maxY: 1980, ovr: 91, num: 1, suit: "#16a34a", code: "FIT" },
-      { name: "James Hunt", minY: 1973, maxY: 1979, ovr: 88, num: 11, suit: "#ea580c", code: "HUN" },
-      { name: "Gilles Villeneuve", minY: 1977, maxY: 1982, ovr: 92, num: 27, suit: "#dc2626", code: "VIL", icon: true },
-      // 1980s
-      { name: "Ayrton Senna", minY: 1984, maxY: 1994, ovr: 100, num: 12, suit: "#ef4444", code: "SEN", icon: true },
-      { name: "Nelson Piquet", minY: 1978, maxY: 1991, ovr: 92, num: 6, suit: "#2563eb", code: "PIQ" },
-      { name: "Keke Rosberg", minY: 1978, maxY: 1986, ovr: 86, num: 6, suit: "#2563eb", code: "ROS" },
-      // 1990s
-      { name: "Nigel Mansell", minY: 1980, maxY: 1995, ovr: 97, num: 5, suit: "#eab308", code: "MAN", icon: true },
-      { name: "Alain Prost", minY: 1980, maxY: 1993, ovr: 97, num: 2, suit: "#f97316", code: "PRO", icon: true },
-      { name: "Mika Hakkinen", minY: 1991, maxY: 2001, ovr: 94, num: 1, suit: "#64748b", code: "HAK", icon: true },
-      { name: "Damon Hill", minY: 1992, maxY: 1999, ovr: 85, num: 0, suit: "#2563eb", code: "HIL" },
-      // 2000s
-      { name: "Michael Schumacher", minY: 1991, maxY: 2012, ovr: 99, num: 1, suit: "#dc2626", code: "MSC", icon: true },
-      { name: "Fernando Alonso", minY: 2001, maxY: 2026, ovr: 95, num: 14, suit: "#16a34a", code: "ALO", icon: true },
-      { name: "Kimi Raikkonen", minY: 2001, maxY: 2021, ovr: 92, num: 7, suit: "#dc2626", code: "RAI" },
-      { name: "Jenson Button", minY: 2000, maxY: 2017, ovr: 87, num: 22, suit: "#e2e8f0", code: "BUT" },
-      // 2010s-2026
-      { name: "Lewis Hamilton", minY: 2007, maxY: 2026, ovr: 98, num: 44, suit: "#06b6d4", code: "HAM", icon: true },
-      { name: "Sebastian Vettel", minY: 2007, maxY: 2022, ovr: 94, num: 5, suit: "#1d4ed8", code: "VET", icon: true },
-      { name: "Max Verstappen", minY: 2015, maxY: 2026, ovr: 98, num: 1, suit: "#1d4ed8", code: "VER", icon: true },
-      { name: "Charles Leclerc", minY: 2018, maxY: 2026, ovr: 91, num: 16, suit: "#dc2626", code: "LEC" },
-      { name: "Lando Norris", minY: 2019, maxY: 2026, ovr: 90, num: 4, suit: "#f97316", code: "NOR" },
-      { name: "Oscar Piastri", minY: 2023, maxY: 2026, ovr: 88, num: 81, suit: "#f97316", code: "PIA" },
-      { name: "George Russell", minY: 2019, maxY: 2026, ovr: 87, num: 63, suit: "#06b6d4", code: "RUS" },
-      { name: "Nico Hulkenberg", minY: 2010, maxY: 2026, ovr: 79, num: 27, suit: "#22c55e", code: "HUL" }
+    const ICONS = [
+      { id: "ic_senna", name: "Ayrton Senna", role: "d1", ovr: 100, num: 12, suit: "#ef4444", code: "SEN", era: "Icon 1988" },
+      { id: "ic_mansell", name: "Nigel Mansell", role: "d1", ovr: 97, num: 5, suit: "#eab308", code: "MAN", era: "Icon 1992" },
+      { id: "ic_schumi", name: "M. Schumacher", role: "d1", ovr: 99, num: 1, suit: "#dc2626", code: "MSC", era: "Icon 2004" },
+      { id: "ic_fangio", name: "J.M. Fangio", role: "d1", ovr: 98, num: 2, suit: "#94a3b8", code: "FAN", era: "Icon 1957" },
+      { id: "ic_prost", name: "Alain Prost", role: "d2", ovr: 96, num: 2, suit: "#f97316", code: "PRO", era: "Icon 1993" },
+      { id: "ic_lauda", name: "Niki Lauda", role: "d2", ovr: 95, num: 11, suit: "#dc2626", code: "LAU", era: "Icon 1977" },
+      { id: "ic_clark", name: "Jim Clark", role: "d2", ovr: 96, num: 25, suit: "#15803d", code: "CLA", era: "Icon 1965" },
+      { id: "ic_ham", name: "Lewis Hamilton", role: "d1", ovr: 97, num: 44, suit: "#06b6d4", code: "HAM", era: "Icon" },
+      { id: "ic_ver", name: "Max Verstappen", role: "d1", ovr: 98, num: 1, suit: "#1d4ed8", code: "VER", era: "Icon" },
+      { id: "ic_mp44", name: "McLaren MP4/4", role: "livery", ovr: 100, num: 0, suit: "#f97316", code: "MP4", era: "Icon 1988" },
+      { id: "ic_fw14b", name: "Williams FW14B", role: "livery", ovr: 97, num: 0, suit: "#eab308", code: "FW1", era: "Icon 1992" },
+      { id: "ic_honda", name: "Honda V10", role: "engine", ovr: 96, num: 0, suit: "#dc2626", code: "V10", era: "Icon" }
     ];
 
-    const HERITAGE_ITEMS = [
-      { id: "alfa_158", name: "Alfa Romeo 158/159 Alfetta (1950–51)", cat: "cars", minY: 1950, maxY: 1952, ovr: 94, price: 145, color: "#dc2626", code: "ALF" },
-      { id: "fer_500", name: "Ferrari 500 (1952–53)", cat: "cars", minY: 1952, maxY: 1954, ovr: 95, price: 155, color: "#ef4444", code: "F500" },
-      { id: "merc_w196", name: "Mercedes-Benz W196 (1954–55)", cat: "cars", minY: 1954, maxY: 1956, ovr: 96, price: 170, color: "#cbd5e1", code: "W196" },
-      { id: "mas_250f", name: "Maserati 250F (1954–57)", cat: "cars", minY: 1954, maxY: 1958, ovr: 95, price: 160, color: "#b91c1c", code: "250F" },
-      { id: "fer_312t", name: "Ferrari 312T (1975)", cat: "cars", minY: 1974, maxY: 1980, ovr: 97, price: 185, color: "#dc2626", code: "312T" },
-      { id: "mp44", name: "McLaren MP4/4 (1988)", cat: "cars", minY: 1987, maxY: 1990, ovr: 100, price: 240, color: "#f97316", code: "MP44" },
-      { id: "fw14b", name: "Williams FW14B (1992)", cat: "cars", minY: 1991, maxY: 1994, ovr: 99, price: 210, color: "#eab308", code: "FW14" },
-      { id: "rb19", name: "Red Bull RB19 (2023)", cat: "cars", minY: 2022, maxY: 2026, ovr: 98, price: 205, color: "#2563eb", code: "RB19" },
-      { id: "eng_alfa", name: "Alfa Romeo 1.5L Straight-8", cat: "engines", minY: 1950, maxY: 1953, ovr: 92, price: 130, color: "#dc2626", code: "L8" },
-      { id: "eng_honda", name: "Honda RA168E V6 Turbo", cat: "engines", minY: 1986, maxY: 1991, ovr: 98, price: 200, color: "#ef4444", code: "V6T" },
-      { id: "eng_fer_v10", name: "Ferrari Tipo 053 V10", cat: "engines", minY: 2000, maxY: 2006, ovr: 96, price: 190, color: "#dc2626", code: "V10" },
-      { id: "staff_alf", name: "Battista Farina / Alfa Pit", cat: "staff", minY: 1950, maxY: 1956, ovr: 90, price: 120, color: "#b91c1c", code: "PIT" },
-      { id: "staff_todt", name: "Jean Todt & Ferrari Crew", cat: "staff", minY: 1996, maxY: 2006, ovr: 97, price: 210, color: "#dc2626", code: "FER" },
-      { id: "trk_monza", name: "Autodromo Monza (Classic)", cat: "tracks", minY: 1950, maxY: 2026, ovr: 92, price: 180, color: "#2563eb", code: "MNZ", trackId: "monza" },
-      { id: "trk_spa", name: "Spa-Francorchamps", cat: "tracks", minY: 1950, maxY: 2026, ovr: 96, price: 220, color: "#2563eb", code: "SPA", trackId: "spa" },
-      { id: "trk_silver", name: "Silverstone GP", cat: "tracks", minY: 1950, maxY: 2026, ovr: 94, price: 260, color: "#2563eb", code: "SIL", trackId: "silverstone" }
+    const DRIVERS = [
+      ["Oscar Piastri", 81, "#f97316", "PIA"], ["Nico Hulkenberg", 27, "#22c55e", "HUL"],
+      ["Max Verstappen", 1, "#1d4ed8", "VER"], ["Charles Leclerc", 16, "#dc2626", "LEC"],
+      ["Lando Norris", 4, "#f59e0b", "NOR"], ["George Russell", 63, "#06b6d4", "RUS"],
+      ["Carlos Sainz", 55, "#ef4444", "SAI"], ["Fernando Alonso", 14, "#16a34a", "ALO"]
     ];
-
-    const RESERVE_DRIVERS = [
-      { id: "res_giuseppe", name: "Luigi Villoresi", minY: 1950, maxY: 1957, ovr: 83, num: 18, price: 85, suit: "#dc2626" },
-      { id: "res_taruffi", name: "Piero Taruffi", minY: 1950, maxY: 1956, ovr: 81, num: 14, price: 75, suit: "#b91c1c" },
-      { id: "res_behra", name: "Jean Behra", minY: 1951, maxY: 1959, ovr: 79, num: 20, price: 70, suit: "#2563eb" },
-      { id: "res_trintignant", name: "Maurice Trintignant", minY: 1950, maxY: 1964, ovr: 78, num: 16, price: 68, suit: "#0284c7" },
-      { id: "res_mick", name: "Mick Schumacher", minY: 2020, maxY: 2026, ovr: 82, num: 47, price: 75, suit: "#dc2626" },
-      { id: "res_ricciardo", name: "Daniel Ricciardo", minY: 2011, maxY: 2026, ovr: 86, num: 3, price: 110, suit: "#2563eb" },
-      { id: "res_zhou", name: "Zhou Guanyu", minY: 2022, maxY: 2026, ovr: 78, num: 24, price: 65, suit: "#16a34a" },
-      { id: "res_drugovich", name: "Felipe Drugovich", minY: 2022, maxY: 2026, ovr: 77, num: 34, price: 60, suit: "#15803d" },
-      { id: "res_pourchaire", name: "Theo Pourchaire", minY: 2023, maxY: 2026, ovr: 76, num: 98, price: 55, suit: "#ef4444" },
-      { id: "res_lawson", name: "Liam Lawson", minY: 2023, maxY: 2026, ovr: 80, num: 30, price: 72, suit: "#1d4ed8" },
-      { id: "res_bearman", name: "Oliver Bearman", minY: 2024, maxY: 2026, ovr: 79, num: 87, price: 69, suit: "#e11d48" },
-      { id: "res_bottas", name: "Valtteri Bottas", minY: 2013, maxY: 2026, ovr: 84, num: 77, price: 90, suit: "#22c55e" }
+    const PRINCIPALS = [
+      ["Frederic Vasseur", "#dc2626", "FER"], ["Toto Wolff", "#06b6d4", "MER"],
+      ["Christian Horner", "#1d4ed8", "RBR"], ["Andrea Stella", "#f97316", "MCL"]
+    ];
+    const ENGINES = [
+      ["Cadillac", "#334155", "CAD"], ["Ferrari", "#dc2626", "FER"],
+      ["Mercedes", "#06b6d4", "MER"], ["Honda RBPT", "#1d4ed8", "RBR"]
+    ];
+    const LIVERIES = [
+      ["Racing Bulls (VCARB)", "#2563eb", "VCB"], ["Ferrari", "#dc2626", "FER"],
+      ["McLaren", "#f97316", "MCL"], ["Williams", "#0ea5e9", "WIL"]
+    ];
+    const PITS = [
+      ["Ferrari", "#dc2626", "FER"], ["Red Bull", "#1d4ed8", "RBR"],
+      ["McLaren", "#f97316", "MCL"], ["Mercedes", "#06b6d4", "MER"]
     ];
 
     const CIRCUITS = [
-      { id: "zandvoort", name: "ZANDVOORT", laps: 72, d: "M10 34 C30 8, 94 8, 118 32 C92 40, 32 40, 10 34 Z" },
-      { id: "suzuka", name: "SUZUKA", laps: 53, d: "M10 34 C26 34, 34 10, 52 12 C66 14, 60 30, 76 24 C90 18, 106 8, 116 20 C124 32, 96 40, 70 38 C46 36, 24 40, 10 34 Z" },
-      { id: "austin", name: "AUSTIN", laps: 56, d: "M8 34 L36 12 L60 26 L84 10 L116 20 L90 38 L36 38 Z" },
-      { id: "spa", name: "SPA", laps: 44, d: "M8 32 L32 32 L48 10 L62 24 L90 12 L118 18 L112 36 L72 34 L42 40 Z" },
-      { id: "monza", name: "MONZA", laps: 53, d: "M8 20 L104 14 L120 26 L102 38 L24 38 L8 30 Z" },
-      { id: "interlagos", name: "INTERLAGOS", laps: 71, d: "M14 12 L96 12 L116 24 L86 28 L94 40 L24 40 L12 26 Z" },
-      { id: "silverstone", name: "SILVERSTONE", laps: 52, d: "M12 34 L32 12 L80 12 L114 22 L96 36 L50 34 L32 40 Z" },
-      { id: "monaco", name: "MONACO", laps: 78, d: "M12 36 L12 12 L62 12 L62 22 L112 22 L112 38 L50 38 L36 28 Z" }
+      { id: "zandvoort", name: "ZANDVOORT", laps: 72, price: 0, sec: "S1 Banked · S2 Dunes · S3 Chicane", d: "M10 34 C24 10, 56 8, 72 22 C88 34, 108 12, 118 30 C102 42, 62 40, 36 41 Z" },
+      { id: "suzuka", name: "SUZUKA", laps: 53, price: 0, sec: "S1 Esses · S2 Degner · S3 130R", d: "M10 36 C24 36, 32 10, 48 12 C62 14, 54 30, 72 25 C88 20, 104 8, 116 20 C124 34, 98 42, 72 40 C44 38, 24 42, 10 36 Z" },
+      { id: "austin", name: "AUSTIN", laps: 56, price: 0, sec: "S1 Climb · S2 Esses · S3 Back Straight", d: "M8 36 L34 12 L52 24 L66 14 L86 10 L118 20 L96 38 L54 40 L34 38 Z" },
+      { id: "spa", name: "SPA", laps: 44, price: 220, sec: "S1 Eau Rouge · S2 Kemmel · S3 Pouhon", d: "M8 34 L30 34 L46 10 L62 24 L92 12 L118 18 L112 38 L74 36 L44 42 Z" },
+      { id: "monza", name: "MONZA", laps: 53, price: 180, sec: "S1 Variante · S2 Lesmo · S3 Parabolica", d: "M8 20 L102 14 L120 28 L102 40 L24 40 L8 32 Z" },
+      { id: "interlagos", name: "INTERLAGOS", laps: 71, price: 240, sec: "S1 Senna S · S2 Reta Oposta · S3 Subida", d: "M14 12 L96 12 L116 24 L86 28 L94 40 L24 40 L12 26 Z" },
+      { id: "silverstone", name: "SILVERSTONE", laps: 52, price: 260, sec: "S1 Maggotts · S2 Becketts · S3 Stowe", d: "M12 36 L32 12 L82 12 L116 22 L96 38 L50 36 L32 42 Z" },
+      { id: "monaco", name: "MONACO", laps: 78, price: 320, sec: "S1 Casino · S2 Tunnel · S3 Rascasse", d: "M12 38 L12 12 L62 12 L62 24 L114 24 L114 40 L52 40 L36 30 Z" }
+    ];
+
+    const RESERVES = [
+      { id: "r_mick", name: "Mick Schumacher", ovr: 82, num: 47, price: 75, suit: "#dc2626" },
+      { id: "r_ric", name: "Daniel Ricciardo", ovr: 86, num: 3, price: 110, suit: "#2563eb" },
+      { id: "r_zhou", name: "Zhou Guanyu", ovr: 78, num: 24, price: 65, suit: "#16a34a" },
+      { id: "r_drug", name: "Felipe Drugovich", ovr: 77, num: 34, price: 60, suit: "#15803d" },
+      { id: "r_theo", name: "Theo Pourchaire", ovr: 76, num: 98, price: 55, suit: "#ef4444" },
+      { id: "r_law", name: "Liam Lawson", ovr: 80, num: 30, price: 72, suit: "#1d4ed8" },
+      { id: "r_bea", name: "Oliver Bearman", ovr: 79, num: 87, price: 69, suit: "#e11d48" },
+      { id: "r_bot", name: "Valtteri Bottas", ovr: 84, num: 77, price: 90, suit: "#22c55e" },
+      { id: "r_col", name: "Franco Colapinto", ovr: 78, num: 43, price: 66, suit: "#0ea5e9" },
+      { id: "r_had", name: "Isack Hadjar", ovr: 77, num: 6, price: 62, suit: "#3b82f6" }
+    ];
+
+    const HERITAGE = [
+      { id: "h_fw14b", name: "Williams FW14B (1992)", cat: "cars", ovr: 99, price: 210, color: "#eab308", code: "FW14" },
+      { id: "h_312t", name: "Ferrari 312T (1975)", cat: "cars", ovr: 97, price: 185, color: "#dc2626", code: "312T" },
+      { id: "h_mp44", name: "McLaren MP4/4 (1988)", cat: "cars", ovr: 100, price: 240, color: "#f97316", code: "MP44" },
+      { id: "h_rb19", name: "Red Bull RB19 (2023)", cat: "cars", ovr: 98, price: 205, color: "#2563eb", code: "RB19" },
+      { id: "h_v10", name: "Ferrari V10", cat: "engines", ovr: 96, price: 190, color: "#dc2626", code: "V10" },
+      { id: "h_todt", name: "Jean Todt Crew", cat: "staff", ovr: 97, price: 210, color: "#dc2626", code: "TP" }
     ];
 
     const state = {
-      mode: "draft",
-      year: 1950,
-      chronoYear: 1950,
-      chronoDone: [],
-      credits: 450,
-      xp: 150,
+      credits: 400,
+      raceSec: 12,
       spinning: false,
-      activeTab: "heritage",
       heritageFilter: "all",
-      ownedHeritage: [],
-      unlockedReserves: [],
       ownedTracks: ["zandvoort", "suzuka", "austin"],
       circuits: ["zandvoort", "suzuka", "austin"],
+      ownedHeritage: [],
+      unlockedReserves: [],
+      unlockedIcons: new Set(),
       locked: { d1: false, d2: false, principal: false, engine: false, livery: false, pitstop: false },
-      upgrades: { car: 1, eng: 1, staff: 1 },
-      unlockedIds: new Set(),
       cards: {}
     };
 
@@ -503,11 +432,9 @@
     function save() {
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
-          year: state.year, chronoYear: state.chronoYear, chronoDone: state.chronoDone,
-          credits: state.credits, xp: state.xp, ownedHeritage: state.ownedHeritage,
-          unlockedReserves: state.unlockedReserves, ownedTracks: state.ownedTracks,
-          circuits: state.circuits, locked: state.locked, upgrades: state.upgrades,
-          unlockedIds: [...state.unlockedIds], cards: state.cards
+          credits: state.credits, raceSec: state.raceSec, ownedTracks: state.ownedTracks,
+          circuits: state.circuits, ownedHeritage: state.ownedHeritage, unlockedReserves: state.unlockedReserves,
+          unlockedIcons: [...state.unlockedIcons], locked: state.locked, cards: state.cards
         }));
       } catch {}
     }
@@ -518,80 +445,49 @@
         if (!raw) return false;
         const d = JSON.parse(raw);
         Object.assign(state, {
-          year: d.year ?? 1950, chronoYear: d.chronoYear ?? 1950, chronoDone: d.chronoDone || [],
-          credits: d.credits ?? 450, xp: d.xp ?? 150,
-          ownedHeritage: d.ownedHeritage || [], unlockedReserves: d.unlockedReserves || [],
+          credits: d.credits ?? 400, raceSec: d.raceSec ?? 12,
           ownedTracks: d.ownedTracks || ["zandvoort", "suzuka", "austin"],
           circuits: d.circuits || ["zandvoort", "suzuka", "austin"],
-          locked: { ...state.locked, ...(d.locked || {}) },
-          upgrades: { car: 1, eng: 1, staff: 1, ...(d.upgrades || {}) },
-          cards: d.cards || {}
+          ownedHeritage: d.ownedHeritage || [], unlockedReserves: d.unlockedReserves || [],
+          locked: { ...state.locked, ...(d.locked || {}) }, cards: d.cards || {}
         });
-        state.unlockedIds = new Set(d.unlockedIds || []);
+        state.unlockedIcons = new Set(d.unlockedIcons || []);
         return Object.keys(state.cards).length === 6;
       } catch { return false; }
     }
 
-    function driversForYear(year) {
-      let pool = ERA_ROSTER.filter(d => year >= d.minY && year <= d.maxY);
-      if (pool.length < 2) {
-        const dec = Math.floor(year / 10) * 10;
-        pool = ERA_ROSTER.filter(d => d.minY <= dec + 9 && d.maxY >= dec);
+    function rollRole(role, excludeName = null) {
+      const iconPool = ICONS.filter(i => i.role === role && i.name !== excludeName);
+      if (iconPool.length && Math.random() < 0.22) {
+        const ic = pick(iconPool);
+        return { ...ic };
       }
-      return pool.length ? pool : ERA_ROSTER.slice(0, 6);
-    }
-
-    function carsForYear(year) {
-      let pool = HERITAGE_ITEMS.filter(h => h.cat === "cars" && year >= h.minY && year <= h.maxY);
-      if (!pool.length) pool = HERITAGE_ITEMS.filter(h => h.cat === "cars");
-      return pool;
-    }
-
-    function enginesForYear(year) {
-      let pool = HERITAGE_ITEMS.filter(h => h.cat === "engines" && year >= h.minY && year <= h.maxY);
-      if (!pool.length) pool = HERITAGE_ITEMS.filter(h => h.cat === "engines");
-      return pool;
-    }
-
-    function rollCard(role, year, excludeName = null) {
+      const ovr = rand(58, 90);
       if (role === "d1" || role === "d2") {
-        const pool = driversForYear(year);
-        const filtered = pool.filter(d => d.name !== excludeName);
-        const src = pick(filtered.length ? filtered : pool);
-        const ovr = src.icon ? src.ovr : Math.min(90, Math.max(58, src.ovr + rand(-12, 4)));
-        return { id: `drv_${src.name}`, name: src.name, role, year, ovr, num: src.num, suit: src.suit, code: src.code };
+        const pool = DRIVERS.filter(d => d[0] !== excludeName);
+        const [name, num, suit, code] = pick(pool.length ? pool : DRIVERS);
+        return { id: `d_${name}`, name, role, ovr, num, suit, code };
       }
-      if (role === "principal") {
-        const pool = driversForYear(year);
-        const src = pick(pool);
-        return { id: `tp_${year}_${src.code}`, name: `${src.name} (Mgr)`, role, year, ovr: rand(65, 92), num: 0, suit: src.suit, code: src.code };
-      }
-      if (role === "engine") {
-        const src = pick(enginesForYear(year));
-        return { id: `eng_${src.id}`, name: src.name, role, year, ovr: Math.min(98, src.ovr + rand(-16, 0)), num: 0, suit: src.color, code: src.code };
-      }
-      if (role === "livery") {
-        const src = pick(carsForYear(year));
-        return { id: `car_${src.id}`, name: src.name, role, year, ovr: Math.min(100, src.ovr + rand(-18, 0)), num: 0, suit: src.color, code: src.code };
-      }
-      const staffPool = HERITAGE_ITEMS.filter(h => h.cat === "staff");
-      const src = pick(staffPool);
-      return { id: `pit_${year}_${src.id}`, name: src.name, role, year, ovr: rand(62, 93), num: 0, suit: src.color, code: src.code };
+      if (role === "principal") { const [name, suit, code] = pick(PRINCIPALS); return { id: `p_${name}`, name, role, ovr, num: 0, suit, code }; }
+      if (role === "engine")    { const [name, suit, code] = pick(ENGINES);    return { id: `e_${name}`, name, role, ovr, num: 0, suit, code }; }
+      if (role === "livery")    { const [name, suit, code] = pick(LIVERIES);    return { id: `l_${name}`, name, role, ovr, num: 0, suit, code }; }
+      const [name, suit, code] = pick(PITS);
+      return { id: `pit_${name}`, name, role, ovr, num: 0, suit, code };
     }
 
-    function generateDraft(year) {
+    function generateDraft() {
       ["d1", "d2", "principal", "engine", "livery", "pitstop"].forEach(r => {
         if (!state.locked[r] || !state.cards[r]) {
-          state.cards[r] = rollCard(r, year, r === "d2" ? state.cards.d1?.name : null);
+          state.cards[r] = rollRole(r, r === "d2" ? state.cards.d1?.name : null);
         }
-        state.unlockedIds.add(state.cards[r].id);
+        if (state.cards[r].id?.startsWith("ic_")) state.unlockedIcons.add(state.cards[r].id);
       });
       if (state.cards.d1 && state.cards.d2 && state.cards.d1.name === state.cards.d2.name && !state.locked.d2) {
-        state.cards.d2 = rollCard("d2", year, state.cards.d1.name);
+        state.cards.d2 = rollRole("d2", state.cards.d1.name);
       }
     }
 
-    function cardArtSvg(role, c) {
+    function artSvg(role, c) {
       if (!c) return "";
       if (role === "d1" || role === "d2" || role === "principal") {
         return `<svg class="art-svg" viewBox="0 0 100 54">
@@ -626,7 +522,7 @@
               <span class="ovr">${c ? c.ovr : "--"}</span>
               ${c && c.num ? `<span class="num-badge">${c.num}</span>` : ""}
             </div>
-            ${cardArtSvg(role, c)}
+            ${artSvg(role, c)}
             <div class="rar-tag">${state.locked[role] ? "LOCKED" : rar.label}</div>
           </div>
         </div>
@@ -635,34 +531,29 @@
 
     function renderCards() {
       document.getElementById("row4").innerHTML =
-        slotHtml("d1", "Driver 1") +
-        slotHtml("d2", "Driver 2") +
-        slotHtml("principal", "Team Principal") +
-        slotHtml("engine", "Engine");
+        slotHtml("d1", "Driver 1") + slotHtml("d2", "Driver 2") +
+        slotHtml("principal", "Team Principal") + slotHtml("engine", "Engine");
       document.getElementById("row2").innerHTML =
-        slotHtml("livery", "Livery") +
-        slotHtml("pitstop", "Pit Stops");
+        slotHtml("livery", "Livery") + slotHtml("pitstop", "Pit Stops");
 
       document.querySelectorAll(".card").forEach(el => {
         el.addEventListener("click", () => {
           const r = el.dataset.role;
           state.locked[r] = !state.locked[r];
-          save();
-          render();
+          save(); render();
         });
       });
     }
 
     function renderCircuits() {
-      const y = state.mode === "chrono" ? state.chronoYear : state.year;
-      document.getElementById("circuitsTitle").textContent = `Racing Circuits (${y} Season):`;
       document.getElementById("circuitsGrid").innerHTML = state.circuits.map(id => {
         const c = getTrack(id);
         return `
           <div class="track-card owned">
             <div class="track-name">${c.name}</div>
-            <svg class="track-svg" viewBox="0 0 126 46">
+            <svg class="track-svg" viewBox="0 0 128 48">
               <path d="${c.d}" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linejoin="round" />
+              <circle cx="14" cy="34" r="3.5" fill="#e11d1d" />
             </svg>
             <div class="track-laps">${c.laps} laps</div>
             <div class="track-res" id="res_${c.id}">-</div>
@@ -671,94 +562,81 @@
       }).join("");
     }
 
-    function spinDraft(ms = 1600) {
+    function spin(ms = 1500) {
       if (state.spinning) return;
       state.spinning = true;
-      const targetYear = state.mode === "chrono" ? state.chronoYear : rand(1950, 2026);
       document.getElementById("statusBar").textContent = "Spinning — press LOCK / STOP.";
       const t0 = performance.now();
       const iv = setInterval(() => {
-        generateDraft(state.mode === "chrono" ? state.chronoYear : rand(1950, 2026));
+        generateDraft();
         renderCards();
         if (performance.now() - t0 >= ms) {
           clearInterval(iv);
-          state.year = targetYear;
           state.spinning = false;
-          document.getElementById("statusBar").textContent = `Locked ${targetYear} — +15 XP flamme violette.`;
-          save();
-          render();
+          document.getElementById("statusBar").textContent = "Locked — ready for Race.";
+          save(); render();
         }
       }, 110);
     }
 
-    function planRacePitStops(track, weather, staffLv) {
+    function planPitStops(track, weather) {
       const base = track.laps >= 68 ? 2 : (weather === "Rain" ? 3 : 1);
       const stops = Math.max(1, Math.min(3, base + (Math.random() < 0.25 ? 1 : 0) - (Math.random() < 0.2 ? 1 : 0)));
-      const windows = [];
+      const list = [];
       for (let i = 0; i < stops; i++) {
         const minP = 0.20 + i * (0.50 / stops);
-        const atPct = minP + Math.random() * 0.14;
-        const loss = Math.max(14, 24 - staffLv * 0.8 + (Math.random() * 4 - 2));
-        windows.push({ atPct, loss, done: false });
+        list.push({ atPct: minP + Math.random() * 0.14, loss: rand(16, 24), done: false });
       }
-      return windows;
+      return list;
     }
 
-    function simulateTimedRace(entry, track, weather, durationSec = 12) {
-      const steps = durationSec * 4;
-      const windows = planRacePitStops(track, weather, entry.staffLv || 1);
-      let progress = 0, penalty = 0;
-      const pitPct = [];
+    function runTimedCar(name, slot, ovr, isMe, track, weather, sec) {
+      const steps = sec * 4;
+      const pits = planPitStops(track, weather);
+      let prog = 0, pen = 0;
+      const labels = [];
       for (let s = 1; s <= steps; s++) {
         const pct = s / steps;
-        progress += Math.max(0.05, (track.laps / steps) * (0.76 + (entry.ovr * 0.012 + Math.random() * 0.45) * 0.3));
+        prog += Math.max(0.05, (track.laps / steps) * (0.76 + (ovr * 0.012 + Math.random() * 0.45) * 0.3));
         if (pct < 0.82) {
-          for (const w of windows) {
-            if (!w.done && pct >= w.atPct) {
-              w.done = true;
-              penalty += w.loss * 0.045;
-              pitPct.push(`${Math.round(pct * 100)}%`);
+          for (const p of pits) {
+            if (!p.done && pct >= p.atPct) {
+              p.done = true; pen += p.loss * 0.045; labels.push(`${Math.round(pct * 100)}%`);
             }
           }
         }
       }
       return {
-        name: entry.name, slot: entry.slot, isMe: !!entry.isMe,
-        completedLaps: Math.min(track.laps - 1, Math.floor(progress)),
-        pitsDone: windows.filter(w => w.done).length,
-        pitLabel: pitPct.length ? pitPct.join("/") : "0",
-        score: progress - penalty + (Math.random() * 1.4 - 0.7)
+        name, slot, isMe,
+        lapsDone: Math.min(track.laps - 1, Math.floor(prog)),
+        pitsDone: pits.filter(p => p.done).length,
+        pitLabel: labels.length ? labels.join("/") : "0",
+        score: prog - pen + (Math.random() * 1.4 - 0.7)
       };
     }
 
-    function raceWeekend(fullSeason = false) {
-      const y = state.mode === "chrono" ? state.chronoYear : state.year;
-      const pool = driversForYear(y);
-      const upg = (state.upgrades.car + state.upgrades.eng + state.upgrades.staff - 3) * 1.4;
-      const d1 = state.cards.d1 || { name: pool[0].name, ovr: 75 };
-      const d2 = state.cards.d2 || { name: (pool[1] || pool[0]).name, ovr: 72 };
-      const boost = ((state.cards.livery?.ovr || 75) + (state.cards.engine?.ovr || 75) + (state.cards.pitstop?.ovr || 75)) / 3 * 0.15 + upg;
-      const myName = `${state.cards.livery?.name || "Draft"} (${y})`;
-
+    function raceWeekend() {
+      const sec = state.raceSec;
+      const d1 = state.cards.d1 || { name: "D1", ovr: 75 };
+      const d2 = state.cards.d2 || { name: "D2", ovr: 72 };
+      const boost = ((state.cards.livery?.ovr || 75) + (state.cards.engine?.ovr || 75) + (state.cards.pitstop?.ovr || 75)) / 3 * 0.15;
       const teams = [
-        { name: myName, d1: d1.name, d2: d2.name, d1Ovr: Math.min(100, d1.ovr + boost), d2Ovr: Math.min(100, d2.ovr + boost), staffLv: state.upgrades.staff, d1Pts: 0, d2Pts: 0, isMe: true },
+        { name: state.cards.livery?.name || "Draft", d1: d1.name, d2: d2.name, d1Ovr: Math.min(100, d1.ovr + boost), d2Ovr: Math.min(100, d2.ovr + boost), d1Pts: 0, d2Pts: 0, isMe: true },
         ...Array.from({ length: 9 }, (_, i) => ({
-          name: `Rival ${i + 1}`, d1: pick(pool).name, d2: pick(pool).name,
-          d1Ovr: rand(66, 94), d2Ovr: rand(62, 90), staffLv: rand(1, 5), d1Pts: 0, d2Pts: 0, isMe: false
+          name: `Rival ${i + 1}`, d1: pick(DRIVERS)[0], d2: pick(DRIVERS)[0],
+          d1Ovr: rand(66, 94), d2Ovr: rand(62, 90), d1Pts: 0, d2Pts: 0, isMe: false
         }))
       ];
-
       const ptsTable = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-      const rounds = fullSeason ? 5 : state.circuits.length;
       const logs = [];
 
-      for (let r = 0; r < rounds; r++) {
-        const track = getTrack(state.circuits[r % state.circuits.length]);
+      state.circuits.forEach(id => {
+        const track = getTrack(id);
         const weather = pick(["Dry", "Cloudy", "Rain", "Damp"]);
         const runners = [];
         teams.forEach(t => {
-          runners.push(simulateTimedRace({ name: t.d1, slot: "d1", ovr: t.d1Ovr, staffLv: t.staffLv, isMe: t.isMe }, track, weather));
-          runners.push(simulateTimedRace({ name: t.d2, slot: "d2", ovr: t.d2Ovr, staffLv: t.staffLv, isMe: t.isMe }, track, weather));
+          runners.push(runTimedCar(t.d1, "d1", t.d1Ovr, t.isMe, track, weather, sec));
+          runners.push(runTimedCar(t.d2, "d2", t.d2Ovr, t.isMe, track, weather, sec));
         });
         runners.sort((a, b) => b.score - a.score);
         runners.forEach((rn, i) => {
@@ -766,38 +644,28 @@
           const t = teams.find(x => (rn.isMe ? x.isMe : x.name.includes(rn.name)));
           if (t) { if (rn.slot === "d1") t.d1Pts += p; else t.d2Pts += p; }
         });
-        const my1 = runners.find(x => x.isMe && x.slot === "d1");
-        const my2 = runners.find(x => x.isMe && x.slot === "d2");
-        const p1 = runners.indexOf(my1) + 1, p2 = runners.indexOf(my2) + 1;
+        const m1 = runners.find(x => x.isMe && x.slot === "d1");
+        const m2 = runners.find(x => x.isMe && x.slot === "d2");
+        const p1 = runners.indexOf(m1) + 1, p2 = runners.indexOf(m2) + 1;
         const el = document.getElementById(`res_${track.id}`);
-        if (el) el.textContent = `D1 P${p1} (${my1.completedLaps}/${track.laps}) · D2 P${p2}`;
-        logs.push(`<b>${track.name}</b> [${weather}] -> 1er <b>${runners[0].name}</b> (${runners[0].completedLaps}/${track.laps}t) | You: D1 P${p1} (${my1.pitsDone}@${my1.pitLabel}%), D2 P${p2}`);
-      }
+        if (el) el.textContent = `D1 P${p1} (${m1.lapsDone}/${track.laps}) · D2 P${p2}`;
+        logs.push(`<b>${track.name}</b> [${weather}, ${sec}s] -> 1er <b>${runners[0].name}</b> (${runners[0].lapsDone}/${track.laps}t) | You: D1 P${p1} (${m1.pitsDone}@${m1.pitLabel}%), D2 P${p2}`);
+      });
 
       const con = teams.map(t => ({ name: t.name, d1: t.d1Pts, d2: t.d2Pts, total: t.d1Pts + t.d2Pts, isMe: t.isMe })).sort((a, b) => b.total - a.total);
       const drv = teams.flatMap(t => [{ name: `${t.d1} (${t.name})`, pts: t.d1Pts, isMe: t.isMe }, { name: `${t.d2} (${t.name})`, pts: t.d2Pts, isMe: t.isMe }]).sort((a, b) => b.pts - a.pts);
       const rank = con.findIndex(x => x.isMe) + 1;
-      const crGain = rank === 1 ? 350 : rank <= 3 ? 200 : 100;
-      const xpGain = rank === 1 ? 140 : rank <= 3 ? 90 : 50;
-      state.credits += crGain;
-      state.xp += xpGain;
-      if (state.mode === "chrono") {
-        if (!state.chronoDone.includes(y)) state.chronoDone.push(y);
-        if (y < 2026) state.chronoYear = y + 1;
-      }
+      const gain = rank === 1 ? 300 : rank <= 3 ? 180 : 90;
+      state.credits += gain;
 
-      document.getElementById("raceLog").innerHTML = logs.join("<br>") + `<br><b style="color:var(--gold);">Constructor #${rank} (D1+D2) · +${crGain} CR · +${xpGain} XP</b>`;
+      document.getElementById("raceLog").innerHTML = logs.join("<br>") + `<br><b style="color:var(--gold);">Constructor #${rank} (D1+D2) · +${gain} CR</b>`;
       document.getElementById("conList").innerHTML = con.map(c => `<li class="${c.isMe ? "me" : ""}">${c.name} — <b>${c.total}</b> (${c.d1}+${c.d2})</li>`).join("");
       document.getElementById("drvList").innerHTML = drv.slice(0, 12).map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} — ${d.pts}</li>`).join("");
-      save();
-      render();
+      save(); render();
     }
 
     function openSheet(tab) {
-      state.activeTab = tab;
       document.querySelectorAll(".side-tab").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
-      const card = document.getElementById("sheetCard");
-      card.className = `sheet-card ${tab}-theme`;
       const title = document.getElementById("sheetTitle");
       const note = document.getElementById("sheetNote");
       const filters = document.getElementById("sheetFilters");
@@ -805,40 +673,26 @@
 
       if (tab === "heritage") {
         title.textContent = "Garage & Heritage";
-        note.textContent = "Equipping an icon car adds your Heritage Team on the grid so standings & points always count.";
+        note.textContent = "Equipping an icon car or track updates your 2026 grid.";
         const cats = ["all", "cars", "engines", "staff", "tracks"];
         filters.innerHTML = cats.map(c => `<button class="filter-pill ${state.heritageFilter === c ? "active" : ""}" data-hf="${c}" type="button">${c[0].toUpperCase() + c.slice(1)}</button>`).join("");
-        const list = HERITAGE_ITEMS.filter(h => state.heritageFilter === "all" || h.cat === state.heritageFilter);
-        items.innerHTML = list.map(h => {
+        const rows = state.heritageFilter === "tracks"
+          ? CIRCUITS.map(c => ({ id: c.id, name: c.name, cat: "tracks", ovr: c.laps, price: c.price, color: "#2563eb", trackId: c.id }))
+          : HERITAGE.filter(h => state.heritageFilter === "all" || h.cat === state.heritageFilter);
+        items.innerHTML = rows.map(h => {
           const owned = h.trackId ? state.ownedTracks.includes(h.trackId) : state.ownedHeritage.includes(h.id);
-          const eq = h.trackId ? state.circuits.includes(h.trackId) : (state.cards.livery?.id === `car_${h.id}` || state.cards.engine?.id === `eng_${h.id}`);
-          return `
-            <div class="item-row icon-border">
-              <div class="item-thumb"><svg width="44" height="22" viewBox="0 0 60 24"><path d="M4 18 L14 8 L46 7 L56 15 Z" fill="${h.color}"/></svg></div>
-              <div><div class="item-name">${h.name}</div><div class="item-meta">${h.cat} · ${h.ovr} OVR</div></div>
-              <button class="pill-action ${owned ? (eq ? "equipped" : "reserve") : "cr"}" data-hid="${h.id}" type="button">
-                ${!owned ? `${h.price} CR` : (eq ? "Equipped" : "Equip")}
-              </button>
-            </div>
-          `;
+          return `<div class="item-row icon-border"><div class="item-thumb"><b style="color:var(--gold);font-size:.75rem;">${h.ovr}</b></div><div><div class="item-name">${h.name}</div><div class="item-meta">${h.cat}</div></div><button class="pill-action ${owned ? "equipped" : "cr"}" data-hid="${h.id}" type="button">${owned ? "Equip" : `${h.price} CR`}</button></div>`;
         }).join("");
         filters.querySelectorAll("[data-hf]").forEach(b => b.addEventListener("click", () => { state.heritageFilter = b.dataset.hf; openSheet("heritage"); }));
         items.querySelectorAll("[data-hid]").forEach(b => b.addEventListener("click", () => {
-          const h = HERITAGE_ITEMS.find(x => x.id === b.dataset.hid);
+          const h = rows.find(x => x.id === b.dataset.hid);
           if (!h) return;
           if (h.trackId) {
-            if (!state.ownedTracks.includes(h.trackId)) {
-              if (state.credits < h.price) return;
-              state.credits -= h.price; state.ownedTracks.push(h.trackId);
-            }
+            if (!state.ownedTracks.includes(h.trackId)) { if (state.credits < h.price) return; state.credits -= h.price; state.ownedTracks.push(h.trackId); }
             if (!state.circuits.includes(h.trackId)) state.circuits = [h.trackId, state.circuits[0], state.circuits[1]];
           } else {
-            if (!state.ownedHeritage.includes(h.id)) {
-              if (state.credits < h.price) return;
-              state.credits -= h.price; state.ownedHeritage.push(h.id);
-            }
-            if (h.cat === "cars") state.cards.livery = { id: `car_${h.id}`, name: h.name, role: "livery", year: h.maxY, ovr: h.ovr, num: 0, suit: h.color, code: h.code };
-            if (h.cat === "engines") state.cards.engine = { id: `eng_${h.id}`, name: h.name, role: "engine", year: h.maxY, ovr: h.ovr, num: 0, suit: h.color, code: h.code };
+            if (!state.ownedHeritage.includes(h.id)) { if (state.credits < h.price) return; state.credits -= h.price; state.ownedHeritage.push(h.id); }
+            state.cards.livery = { id: h.id, name: h.name, role: "livery", ovr: h.ovr, num: 0, suit: h.color, code: h.code || "CAR" };
             state.locked.livery = true;
           }
           save(); render(); openSheet("heritage");
@@ -847,92 +701,61 @@
         title.textContent = "Reserve Drivers";
         note.textContent = "Unlock reserves with CR and place them in D1 or D2 (LOCK).";
         filters.innerHTML = "";
-        items.innerHTML = RESERVE_DRIVERS.map(r => {
+        items.innerHTML = RESERVES.map(r => {
           const owned = state.unlockedReserves.includes(r.id);
-          return `
-            <div class="item-row">
-              <div class="item-thumb"><svg width="42" height="36" viewBox="0 0 60 50"><circle cx="30" cy="16" r="9" fill="#f1c27d"/><path d="M12 48 C16 32, 44 32, 48 48 Z" fill="${r.suit}"/></svg></div>
-              <div><div class="item-name">${r.name}</div><div class="item-meta">${r.ovr} OVR · #${r.num} · ${r.minY}–${r.maxY}</div></div>
-              <button class="pill-action ${owned ? "reserve" : "cr"}" data-rid="${r.id}" type="button">
-                ${owned ? "Place D1/LOCK" : `${r.price} CR`}
-              </button>
-            </div>
-          `;
+          return `<div class="item-row"><div class="item-thumb"><b style="color:#7dd3fc;">#${r.num}</b></div><div><div class="item-name">${r.name}</div><div class="item-meta">${r.ovr} OVR</div></div><button class="pill-action ${owned ? "reserve" : "cr"}" data-rid="${r.id}" type="button">${owned ? "Place D1" : `${r.price} CR`}</button></div>`;
         }).join("");
         items.querySelectorAll("[data-rid]").forEach(b => b.addEventListener("click", () => {
-          const r = RESERVE_DRIVERS.find(x => x.id === b.dataset.rid);
+          const r = RESERVES.find(x => x.id === b.dataset.rid);
           if (!r) return;
-          if (!state.unlockedReserves.includes(r.id)) {
-            if (state.credits < r.price) return;
-            state.credits -= r.price; state.unlockedReserves.push(r.id);
-          }
-          state.cards.d1 = { id: `res_${r.id}`, name: r.name, role: "d1", year: r.maxY, ovr: r.ovr, num: r.num, suit: r.suit, code: r.name.slice(0,3).toUpperCase() };
+          if (!state.unlockedReserves.includes(r.id)) { if (state.credits < r.price) return; state.credits -= r.price; state.unlockedReserves.push(r.id); }
+          state.cards.d1 = { id: r.id, name: r.name, role: "d1", ovr: r.ovr, num: r.num, suit: r.suit, code: r.name.slice(0,3).toUpperCase() };
           state.locked.d1 = true;
           save(); render(); openSheet("reserves");
         }));
       } else {
-        title.textContent = "Icons Collection";
-        note.textContent = "Legendes par epoque (Bronze 1–70, Silver 70–80, Gold 80–90, Icon >90).";
+        title.textContent = "Icons";
+        note.textContent = "Legends unlocked in your draft.";
         filters.innerHTML = "";
-        const icons = ERA_ROSTER.filter(d => d.icon);
-        items.innerHTML = icons.map(ic => `
-          <div class="item-row icon-border">
-            <div class="item-thumb"><b style="color:var(--gold);font-size:.82rem;">${ic.ovr}</b></div>
-            <div><div class="item-name">${ic.name}</div><div class="item-meta">${ic.minY}–${ic.maxY} · #${ic.num}</div></div>
-            <span class="pill-action equipped">${state.unlockedIds.has(`drv_${ic.name}`) ? "Seen" : "Era"}</span>
-          </div>
-        `).join("");
+        items.innerHTML = ICONS.map(ic => `<div class="item-row icon-border"><div class="item-thumb"><b style="color:var(--gold);">${ic.ovr}</b></div><div><div class="item-name">${ic.name}</div><div class="item-meta">${ic.era} · ${ic.role.toUpperCase()}</div></div><span class="pill-action equipped">${state.unlockedIcons.has(ic.id) ? "Unlocked" : "Pool"}</span></div>`).join("");
       }
       document.getElementById("sheetModal").classList.add("open");
     }
 
     function render() {
-      const y = state.mode === "chrono" ? state.chronoYear : state.year;
-      document.getElementById("modeToggleBtn").textContent = state.mode === "chrono" ? `Chrono ${y}` : `F1 ${y}`;
-      const seenIcons = ERA_ROSTER.filter(d => d.icon && state.unlockedIds.has(`drv_${d.name}`)).length;
-      document.getElementById("iconsPillBtn").textContent = `Icons: ${seenIcons || "None"}`;
       document.getElementById("crPill").textContent = `${state.credits} CR`;
-      document.getElementById("xpVal").textContent = state.xp;
-      document.getElementById("chronoControls").style.display = state.mode === "chrono" ? "flex" : "none";
-      document.getElementById("chronoInfo").textContent = `Chrono ${state.chronoYear}/2026 (${state.chronoDone.length} done)`;
-      document.getElementById("upgCarBtn").innerHTML = `<span class="flame-violet">&#128293;</span> Car Lv.${state.upgrades.car} (${100 * state.upgrades.car})`;
-      document.getElementById("upgEngBtn").innerHTML = `<span class="flame-violet">&#128293;</span> Eng Lv.${state.upgrades.eng} (${100 * state.upgrades.eng})`;
-      document.getElementById("upgStaffBtn").innerHTML = `<span class="flame-violet">&#128293;</span> Staff Lv.${state.upgrades.staff} (${100 * state.upgrades.staff})`;
+      document.getElementById("timerBtn").textContent = `⏱ ${state.raceSec}s`;
+      document.getElementById("iconsPillBtn").textContent = `Icons: ${state.unlockedIcons.size || "None"}`;
       const avg = Math.round(Object.values(state.cards).reduce((a, c) => a + (c?.ovr || 0), 0) / 6);
       document.getElementById("ratingBtn").textContent = `Rating: ${avg || "live..."}`;
       renderCircuits();
       renderCards();
     }
 
-    document.getElementById("modeToggleBtn").addEventListener("click", () => { state.mode = state.mode === "draft" ? "chrono" : "draft"; render(); });
-    document.getElementById("iconsPillBtn").addEventListener("click", () => openSheet("icons"));
+    document.getElementById("timerBtn").addEventListener("click", () => {
+      state.raceSec = state.raceSec === 12 ? 20 : state.raceSec === 20 ? 8 : 12;
+      save(); render();
+    });
     document.getElementById("newCircuitsBtn").addEventListener("click", () => {
       const pool = state.ownedTracks.length >= 3 ? state.ownedTracks : CIRCUITS.map(c => c.id);
-      state.circuits = [pick(pool), pick(pool), pick(pool)];
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      state.circuits = shuffled.slice(0, 3);
       save(); renderCircuits();
     });
     document.getElementById("lockBtn").addEventListener("click", () => { state.spinning = false; document.getElementById("statusBar").textContent = "Draft locked."; save(); });
-    document.getElementById("replayBtn").addEventListener("click", () => spinDraft(1500));
+    document.getElementById("replayBtn").addEventListener("click", () => spin(1500));
+    document.getElementById("raceBtn").addEventListener("click", raceWeekend);
     document.getElementById("recruitBtn").addEventListener("click", () => {
       if (state.credits < 100) { document.getElementById("statusBar").textContent = "100 CR requis."; return; }
-      state.credits -= 100; state.xp += 15; spinDraft(1400);
+      state.credits -= 100; spin(1300);
     });
-    document.getElementById("raceBtn").addEventListener("click", () => raceWeekend(false));
-    document.getElementById("simYearBtn").addEventListener("click", () => raceWeekend(true));
-    document.getElementById("prevYrBtn").addEventListener("click", () => { state.chronoYear = Math.max(1950, state.chronoYear - 1); generateDraft(state.chronoYear); save(); render(); });
-    document.getElementById("nextYrBtn").addEventListener("click", () => { state.chronoYear = Math.min(2026, state.chronoYear + 1); generateDraft(state.chronoYear); save(); render(); });
-    ["car", "eng", "staff"].forEach(k => {
-      document.getElementById(`upg${k[0].toUpperCase() + k.slice(1)}Btn`).addEventListener("click", () => {
-        const cost = 100 * state.upgrades[k];
-        if (state.xp < cost) return;
-        state.xp -= cost; state.upgrades[k] += 1; save(); render();
-      });
-    });
+    document.getElementById("garageBtn").addEventListener("click", () => openSheet("heritage"));
+    document.getElementById("iconsPillBtn").addEventListener("click", () => openSheet("icons"));
     document.querySelectorAll(".side-tab").forEach(t => t.addEventListener("click", () => openSheet(t.dataset.tab)));
     document.getElementById("sheetClose").addEventListener("click", () => document.getElementById("sheetModal").classList.remove("open"));
     document.getElementById("resetBtn").addEventListener("click", () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
 
-    if (!load()) { generateDraft(1950); save(); }
+    if (!load()) { generateDraft(); save(); }
     render();
   </script>
 </body>
