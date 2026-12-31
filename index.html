@@ -3,562 +3,368 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>F1 Ultimate Draft — 1950–2026 + Mode Chrono</title>
+  <title>F1 Ultimate Draft — 1950–2026</title>
   <style>
     :root {
-      --bg: #070a12;
-      --panel: #101727;
-      --line: #2d3b5c;
-      --red: #e10600;
+      --bg: #080a11;
+      --card: #121726;
+      --card-2: #192136;
+      --line: #2c3856;
       --gold: #f5c542;
+      --red: #e10600;
       --green: #16a34a;
-      --cyan: #38bdf8;
-      --purple: #a855f7;
+      --blue: #2563eb;
       --bronze: #b45309;
       --silver: #94a3b8;
+      --icon: #a855f7;
     }
     * { box-sizing: border-box; touch-action: manipulation; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(225, 6, 0, 0.25), transparent 45%),
-        linear-gradient(180deg, #0c1220 0%, var(--bg) 100%);
+      background: radial-gradient(circle at 50% 0%, rgba(225,6,0,.22), transparent 45%), var(--bg);
       color: #f8fafc;
       min-height: 100vh;
-      padding: 8px;
       display: flex;
       justify-content: center;
-    }
-    .board {
-      width: 100%;
-      max-width: 1060px;
-      background: linear-gradient(180deg, #111829, #0a0f1c);
-      border: 2px solid var(--line);
-      border-radius: 18px;
       padding: 10px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      gap: 6px;
+      align-items: start;
+    }
+    .frame {
+      background: linear-gradient(180deg, #121726, #0b0f1b);
+      border: 2px solid var(--line);
+      border-radius: 22px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 24px 60px rgba(0,0,0,.7);
+      box-shadow: 0 24px 60px rgba(0,0,0,.72);
     }
-    .hud {
+    .side-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 22px;
+    }
+    .side-tab {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      border: 1px solid #3c4d73;
+      background: #141c2f;
+      color: #e2e8f0;
+      font-weight: 900;
+      font-size: 0.68rem;
+      letter-spacing: 1px;
+      padding: 10px 6px;
+      border-radius: 0 12px 12px 0;
+      cursor: pointer;
+    }
+    .side-tab.active { background: linear-gradient(180deg, #a855f7, #e10600); color: #fff; border-color: transparent; }
+
+    .topbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
       justify-content: space-between;
-      background: #090d18;
-      border: 1px solid #23304c;
-      border-radius: 12px;
-      padding: 6px 10px;
-    }
-    .hud-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .hud-pill {
-      display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: #141d31;
-      border: 1px solid #324368;
-      border-radius: 8px;
-      padding: 4px 8px;
+      gap: 6px;
+    }
+    .top-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      background: #141b2e;
+      border: 1px solid #334366;
+      border-radius: 999px;
+      padding: 4px 10px;
       font-size: 0.72rem;
       font-weight: 900;
     }
-    .hud-pill.gold { border-color: var(--gold); color: var(--gold); }
-    .hud-pill.green { border-color: #22c55e; color: #86efac; }
-    .hud-pill.cyan { border-color: var(--cyan); color: #7dd3fc; }
-    .hud-pill.purple { border-color: #c084fc; color: #e9d5ff; }
-    .hud-btn {
-      border: 1px solid #3b4f7a;
-      background: #1a253f;
+    .pill.gold { border-color: var(--gold); color: var(--gold); }
+    .pill.icon { border-color: #c084fc; color: #f3e8ff; background: rgba(168,85,247,.2); }
+    .btn-mini {
+      border: 1px solid #3b4c72;
+      background: #19233a;
       color: #fff;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 5px 9px;
       font-size: 0.72rem;
       font-weight: 900;
       cursor: pointer;
     }
-    .hud-btn.active { background: linear-gradient(135deg, #7e22ce, #e10600); border-color: transparent; }
+    .btn-mini.active { background: var(--red); border-color: #ff6b66; }
 
-    .main-grid {
-      display: grid;
-      grid-template-columns: 235px 1fr;
-      gap: 10px;
-      align-items: start;
-    }
-    @media (max-width: 820px) { .main-grid { grid-template-columns: 1fr; } }
-
-    .wheel-rail {
-      background: linear-gradient(180deg, #4b0d14, #1b0c12 55%, #111625);
-      border: 2px solid #8a1c26;
+    .circuits-box {
+      background: #0d1220;
+      border: 1px solid #283452;
       border-radius: 16px;
       padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
-    .yt-boxes { display: grid; grid-template-columns: 1fr 1.35fr; gap: 6px; }
-    .yt-box {
-      background: #090d16;
-      border: 1px solid #475569;
-      border-radius: 8px;
-      padding: 5px 6px;
+    .circuits-title { text-align: center; font-weight: 900; font-size: 0.96rem; margin-bottom: 8px; }
+    .circuits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .track-card {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 3px solid #2563eb;
+      border-radius: 14px;
+      padding: 7px 6px;
       text-align: center;
     }
-    .yt-val { font-size: 0.86rem; font-weight: 900; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .yt-lbl { font-size: 0.62rem; font-weight: 900; color: #cbd5e1; text-transform: uppercase; margin-top: 2px; }
+    .track-name { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.4px; }
+    .track-svg { width: 100%; height: 48px; display: block; margin: 2px auto; }
+    .track-laps { font-size: 0.68rem; font-weight: 800; color: #334155; }
+    .track-res { font-size: 0.66rem; font-weight: 900; color: #b91c1c; min-height: 14px; }
 
-    .spin-ring-wrap { display: flex; justify-content: center; padding: 4px 0; }
-    .spin-btn {
-      width: 114px;
-      height: 114px;
-      border-radius: 50%;
-      border: 6px solid transparent;
-      background:
-        linear-gradient(#121829, #121829) padding-box,
-        conic-gradient(#e10600, #f5c542, #22c55e, #38bdf8, #a855f7, #ec4899, #e10600) border-box;
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .spin-btn.spinning { animation: spinPulse 0.45s linear infinite; }
-    @keyframes spinPulse { to { transform: rotate(360deg); } }
-
-    .mini-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .tgl-btn {
-      background: #172036;
-      border: 1px solid #3c4f78;
-      color: #e2e8f0;
-      border-radius: 8px;
-      padding: 6px;
-      font-size: 0.7rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .tgl-btn.on { background: #16a34a; color: #fff; border-color: #86efac; }
-    .rail-btn {
-      width: 100%;
-      border: 0;
+    .mid-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .banner-status {
+      background: #121829;
+      border: 1px solid #354466;
+      color: var(--gold);
       border-radius: 10px;
-      padding: 8px 9px;
-      font-weight: 900;
+      padding: 7px 10px;
+      text-align: center;
       font-size: 0.76rem;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .rail-reroll { background: linear-gradient(90deg, #2563eb, #1d4ed8); color: #fff; }
-    .rail-super { background: linear-gradient(90deg, #eab308, #ca8a04); color: #111; }
-    .rail-lineup { background: linear-gradient(90deg, #e10600, #991b1b); color: #fff; justify-content: center; }
-    .buy-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .buy-mini {
-      background: #0d1322;
-      border: 1px solid #3b4b6d;
-      color: #fde68a;
-      border-radius: 8px;
-      padding: 5px;
-      font-size: 0.66rem;
       font-weight: 900;
-      cursor: pointer;
     }
 
-    .right-col { display: flex; flex-direction: column; gap: 10px; }
-    .panel {
-      background: #0b101d;
-      border: 2px solid #2b3a5c;
+    /* 6 Draft Cards matching reference layout */
+    .draft-row-3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .draft-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 640px) {
+      .draft-row-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .slot-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .slot-lbl { text-align: center; font-size: 0.72rem; font-weight: 900; color: #e2e8f0; }
+    .slot-sublbl { text-align: center; font-size: 0.66rem; color: #94a3b8; font-weight: 700; min-height: 15px; }
+    .dcard {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 3.5px solid var(--silver);
+      border-radius: 14px;
+      padding: 6px;
+      min-height: 122px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+    }
+    .dcard.rar-bronze { border-color: var(--bronze); }
+    .dcard.rar-silver { border-color: var(--silver); }
+    .dcard.rar-gold   { border-color: var(--gold); }
+    .dcard.rar-icon   {
+      border-color: #a855f7;
+      background: linear-gradient(160deg, #faf5ff, #ede9fe);
+      box-shadow: 0 0 16px rgba(168,85,247,.45);
+    }
+    .dcard.locked { outline: 3px solid var(--green); outline-offset: -3px; }
+    .dcard-top { display: flex; justify-content: space-between; align-items: flex-start; font-weight: 900; }
+    .dcard-ovr { background: #0f172a; color: #fff; font-size: 0.76rem; padding: 2px 6px; border-radius: 6px; }
+    .dcard-badge { font-size: 0.62rem; padding: 2px 5px; border-radius: 6px; background: #e2e8f0; color: #0f172a; }
+    .dcard-art { text-align: center; font-size: 1.55rem; font-weight: 900; margin: 2px 0; }
+    .dcard-rar {
+      text-align: center;
+      font-size: 0.6rem;
+      font-weight: 900;
+      padding: 2px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .rar-bronze .dcard-rar { background: var(--bronze); color: #fff; }
+    .rar-silver .dcard-rar { background: var(--silver); color: #0f172a; }
+    .rar-gold   .dcard-rar { background: var(--gold); color: #0f172a; }
+    .rar-icon   .dcard-rar { background: linear-gradient(90deg, #7e22ce, #ec4899); color: #fff; }
+
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-lock { background: var(--gold); color: #111; border: 0; border-radius: 12px; padding: 11px; font-weight: 900; font-size: 0.88rem; cursor: pointer; }
+    .btn-replay { background: var(--red); color: #fff; border: 0; border-radius: 12px; padding: 11px; font-weight: 900; font-size: 0.88rem; cursor: pointer; }
+
+    .drawer {
+      display: none;
+      background: #0d1323;
+      border: 1px solid #2e3d61;
       border-radius: 16px;
       padding: 10px;
-      display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: linear-gradient(90deg, rgba(225,6,0,.28), rgba(16,23,39,.9));
+    .drawer.show { display: flex; }
+    .race-log {
+      background: #070b14;
+      border: 1px solid #24324e;
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 8px;
+      font-size: 0.74rem;
+      max-height: 190px;
+      overflow-y: auto;
+      line-height: 1.45;
     }
-    .panel-title { font-size: 0.86rem; font-weight: 900; }
-    .panel-sub { font-size: 0.74rem; color: #fde68a; font-weight: 800; }
-
-    .pack-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    @media (max-width: 640px) { .pack-grid { grid-template-columns: repeat(2, 1fr); } }
-
-    .f1-card {
-      background: #121a2e;
-      border: 2.5px solid var(--silver);
-      border-radius: 12px;
-      padding: 7px;
-      min-height: 154px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: transform 0.14s ease;
-    }
-    .f1-card:hover { transform: translateY(-3px); }
-    .f1-card.empty { border-style: dashed; border-color: #2c3954; background: #0d1322; cursor: default; }
-    .f1-card.rar-bronze { border-color: var(--bronze); }
-    .f1-card.rar-silver { border-color: var(--silver); }
-    .f1-card.rar-gold   { border-color: var(--gold); }
-    .f1-card.rar-icon   {
-      border-color: #c084fc;
-      background: radial-gradient(circle at 50% 10%, rgba(168,85,247,.42), #121a2e 72%);
-      box-shadow: 0 0 18px rgba(168,85,247,.45);
-    }
-    .card-top { display: flex; justify-content: space-between; align-items: center; }
-    .ovr-box { background: #070b14; color: #fff; font-size: 0.78rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
-    .type-box { font-size: 0.62rem; font-weight: 900; padding: 2px 5px; border-radius: 6px; background: rgba(255,255,255,.12); }
-    .art-box { height: 58px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; margin: 5px 0; border: 1px solid rgba(255,255,255,.14); }
-    .card-name { font-size: 0.75rem; font-weight: 900; line-height: 1.15; }
-    .card-meta { font-size: 0.62rem; color: #cbd5e1; margin-top: 2px; }
-    .card-rar { margin-top: 4px; font-size: 0.58rem; font-weight: 900; text-align: center; padding: 2px; border-radius: 5px; text-transform: uppercase; }
-    .rar-bronze .card-rar { background: var(--bronze); color: #fff; }
-    .rar-silver .card-rar { background: var(--silver); color: #0f172a; }
-    .rar-gold   .card-rar { background: var(--gold); color: #0f172a; }
-    .rar-icon   .card-rar { background: linear-gradient(90deg, #9333ea, #ec4899); color: #fff; }
-
-    .lineup-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; }
-    @media (max-width: 720px) { .lineup-grid { grid-template-columns: 1fr; } }
-    .sub-label { font-size: 0.68rem; font-weight: 900; color: #93c5fd; text-transform: uppercase; margin-bottom: 5px; }
-    .starters-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .bench-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .slot-card {
-      background: #10182b; border: 1.5px solid #2e3e63; border-radius: 10px; padding: 6px; min-height: 108px;
-      display: flex; flex-direction: column; justify-content: space-between; text-align: center; cursor: pointer;
-    }
-    .slot-card.locked-bench { border-style: dashed; opacity: 0.8; }
-    .slot-title { font-size: 0.62rem; font-weight: 900; color: #94a3b8; }
-
-    /* Chrono Controls */
-    .chrono-panel { display: none; flex-direction: column; gap: 8px; }
-    .chrono-panel.show { display: flex; }
-    .upgrade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 680px) { .upgrade-grid { grid-template-columns: 1fr; } }
-    .upg-card {
-      background: #11192d; border: 1.5px solid #304269; border-radius: 12px; padding: 9px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .upg-btn {
-      border: 0; border-radius: 8px; padding: 7px; font-weight: 900; font-size: 0.74rem; cursor: pointer;
-      background: linear-gradient(90deg, #16a34a, #15803d); color: #fff;
-    }
-    .chrono-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .btn-chrono-race {
-      border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 900; font-size: 0.8rem; cursor: pointer;
-      background: linear-gradient(90deg, #e10600, #991b1b); color: #fff;
-    }
-    .grid-preview {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; max-height: 210px; overflow-y: auto;
-    }
-    .rival-chip {
-      background: #121a2e; border: 1px solid #2b3c60; border-radius: 8px; padding: 6px 8px; font-size: 0.72rem;
-      display: flex; justify-content: space-between; gap: 6px;
-    }
-
-    .bottom-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: #11192d; border: 1px solid #2c3c5f; border-radius: 12px; padding: 8px 10px;
-      align-items: center; font-size: 0.75rem; font-weight: 900;
-    }
-    .wildcard-btn { background: var(--gold); color: #111; border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 900; cursor: pointer; }
-
-    .collection-panel { display: none; flex-direction: column; gap: 10px; }
-    .collection-panel.show { display: flex; }
-    .col-filters { display: flex; flex-wrap: wrap; gap: 6px; }
-    .col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; max-height: 430px; overflow-y: auto; }
-    .col-item { background: #11192d; border: 1.5px solid #2d3d61; border-radius: 10px; padding: 8px; opacity: 0.42; }
-    .col-item.owned { opacity: 1; }
-    .col-item.owned.icon { border-color: #c084fc; }
-    .col-item.owned.gold { border-color: var(--gold); }
-    .col-item.owned.silver { border-color: var(--silver); }
-    .col-item.owned.bronze { border-color: var(--bronze); }
-
-    .standings-panel { display: none; }
-    .standings-panel.show { display: flex; }
-    .standings-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.76rem; }
-    .standings-cols ol { margin: 0; padding-left: 18px; max-height: 220px; overflow-y: auto; }
-    .standings-cols li.me { color: var(--gold); font-weight: 900; }
-
-    .overlay {
-      display: none; position: fixed; inset: 0; background: rgba(5, 8, 16, 0.9); z-index: 60;
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    .overlay.open { display: flex; }
-    .legend-box {
-      background: radial-gradient(circle at 50% 20%, rgba(168,85,247,.38), #111829 70%);
-      border: 2px solid #c084fc; border-radius: 22px; padding: 22px; text-align: center; max-width: 380px; width: 100%;
-    }
-    .legend-word { font-size: 1.65rem; font-weight: 900; letter-spacing: 2px; color: var(--gold); }
-    .podium-stage { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 8px; align-items: end; height: 155px; margin-top: 12px; }
-    .step { border-radius: 12px 12px 6px 6px; padding: 10px 6px; font-weight: 900; }
-    .s1 { height: 100%; background: linear-gradient(180deg, #facc15, #a16207); color: #111; }
-    .s2 { height: 78%; background: linear-gradient(180deg, #e2e8f0, #64748b); color: #111; }
-    .s3 { height: 64%; background: linear-gradient(180deg, #fb923c, #9a3412); color: #fff; }
+    .standings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.74rem; }
+    .standings-box { background: #11192e; border-radius: 10px; padding: 8px; max-height: 200px; overflow-y: auto; }
+    .standings-box ol { margin: 0; padding-left: 18px; }
+    .me { color: var(--gold); font-weight: 900; }
+    .upg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .upg-btn { background: #16a34a; color: #fff; border: 0; border-radius: 8px; padding: 7px; font-size: 0.72rem; font-weight: 900; cursor: pointer; }
+    .col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto; }
+    .col-card { background: #121a2e; border: 1.5px solid #2c3a58; border-radius: 10px; padding: 7px; font-size: 0.72rem; opacity: .45; }
+    .col-card.owned { opacity: 1; }
+    .col-card.owned.icon { border-color: #c084fc; }
+    .col-card.owned.gold { border-color: var(--gold); }
   </style>
 </head>
 <body>
-  <div class="board">
-    <div class="hud">
-      <div class="hud-group">
-        <button class="hud-btn active" id="viewDraftBtn" type="button">🎡 Draft</button>
-        <button class="hud-btn" id="viewChronoBtn" type="button">⏳ Chrono (<span id="chronoBadge">1950/2026</span>)</button>
-        <button class="hud-btn" id="viewColBtn" type="button">🃏 Collection (<span id="colCount">0/0</span>)</button>
-      </div>
-      <div class="hud-group">
-        <span class="hud-pill cyan">REROLLS <span id="rerollsVal">25</span></span>
-        <span class="hud-pill purple">SUPER <span id="superVal">2</span></span>
-        <span class="hud-pill green">CASH <span id="cashVal">1,200</span></span>
-        <span class="hud-pill" id="gemsPill">GEMS <span id="gemsVal">250</span></span>
-        <span class="hud-pill gold">WILDCARDS <span id="wildVal">3</span></span>
-      </div>
-    </div>
-
-    <div class="main-grid" id="draftWorkspace">
-      <div class="wheel-rail">
-        <div class="yt-boxes">
-          <div class="yt-box">
-            <div class="yt-val" id="wheelYear">2003</div>
-            <div class="yt-lbl">YEAR (3s)</div>
-          </div>
-          <div class="yt-box">
-            <div class="yt-val" id="wheelTeam">FERRARI</div>
-            <div class="yt-lbl">TEAM (2s)</div>
-          </div>
+  <div class="shell">
+    <div class="frame">
+      <div class="topbar">
+        <div class="top-group">
+          <span class="pill" id="seasonPill">F1 1950</span>
+          <span class="pill icon" id="iconCountPill">Icons: 0</span>
+          <button class="btn-mini active" id="modeDraftBtn" type="button">🎡 Draft</button>
+          <button class="btn-mini" id="modeChronoBtn" type="button">⏳ Chrono 1950–2026</button>
         </div>
-
-        <div class="spin-ring-wrap">
-          <button class="spin-btn" id="spinBtn" type="button">SPIN</button>
+        <div class="top-group">
+          <button class="btn-mini" id="raceWeekendBtn" type="button">🏁 Race Weekend</button>
+          <span class="pill gold" id="crPill">0 CR</span>
         </div>
-
-        <div class="mini-toggles">
-          <button class="tgl-btn" id="speedBtn" type="button">⏩ SPEED 1x</button>
-          <button class="tgl-btn" id="autoBtn" type="button">🔁 AUTO OFF</button>
-        </div>
-
-        <button class="rail-btn rail-reroll" id="rerollBtn" type="button">
-          <span>REROLL</span><span id="rerollCost">25</span>
-        </button>
-
-        <button class="rail-btn rail-super" id="superToggleBtn" type="button">
-          <span>⚡ SUPER ROLL</span><span id="superState">OFF</span>
-        </button>
-
-        <div class="buy-row">
-          <button class="buy-mini" id="buyRerollsBtn" type="button">+5 💎 30</button>
-          <button class="buy-mini" id="buySuperBtn" type="button">⚡+5 💎 50</button>
-        </div>
-
-        <button class="rail-btn rail-lineup" id="fillLineupBtn" type="button">
-          FILL YOUR LINEUP <span id="lineupProgress">0/5</span>
-        </button>
       </div>
 
-      <div class="right-col">
-        <!-- Chrono Mode Panel -->
-        <div class="panel chrono-panel" id="chronoPanel">
-          <div class="panel-head">
-            <div class="panel-title" id="chronoTitle">MODE CHRONO — SAISON 1950</div>
-            <div class="panel-sub" id="chronoProgressSub">0 / 77 saisons terminées</div>
-          </div>
+      <div class="circuits-box">
+        <div class="circuits-title" id="circuitsTitle">Racing Circuits (1950 Season):</div>
+        <div class="circuits-grid" id="circuitsGrid"></div>
+      </div>
 
-          <div class="upgrade-grid">
-            <div class="upg-card">
-              <div style="font-weight:900;font-size:.8rem;">🏎️ Châssis (CAR) — Lv.<span id="lvCar">1</span></div>
-              <div style="font-size:.68rem;color:#cbd5e1;">Aéro &amp; châssis de la saison</div>
-              <button class="upg-btn" id="upgCarBtn" type="button">Upgrade (300 CASH)</button>
-            </div>
-            <div class="upg-card">
-              <div style="font-weight:900;font-size:.8rem;">⚙️ Moteur (ENG) — Lv.<span id="lvEng">1</span></div>
-              <div style="font-size:.68rem;color:#cbd5e1;">Puissance &amp; fiabilité</div>
-              <button class="upg-btn" id="upgEngBtn" type="button">Upgrade (300 CASH)</button>
-            </div>
-            <div class="upg-card">
-              <div style="font-weight:900;font-size:.8rem;">🛠️ Staff &amp; Pit (PIT) — Lv.<span id="lvStaff">1</span></div>
-              <div style="font-size:.68rem;color:#cbd5e1;">Stratégie &amp; arrêts au stand</div>
-              <button class="upg-btn" id="upgStaffBtn" type="button">Upgrade (300 CASH)</button>
-            </div>
-          </div>
+      <div class="mid-controls">
+        <button class="btn-mini" id="newCircuitsBtn" type="button">🎲 New Circuits</button>
+        <button class="btn-mini" id="ratingBtn" type="button">Rating: live...</button>
+      </div>
 
-          <div class="chrono-actions">
-            <button class="btn-chrono-race" id="raceChronoBtn" type="button">🏁 Race Season</button>
-            <button class="hud-btn" id="prevYearBtn" type="button">◀ Année -1</button>
-            <button class="hud-btn" id="nextYearBtn" type="button">Année +1 ▶</button>
-            <span id="chronoStatus" style="font-size:.76rem;color:#fde68a;font-weight:800;"></span>
-          </div>
+      <div class="banner-status" id="statusBanner">Spinning — press LOCK / STOP or Race Weekend.</div>
 
-          <div class="sub-label">Grille de référence de la saison (pilotes de l’année)</div>
-          <div class="grid-preview" id="chronoGridPreview"></div>
-        </div>
+      <!-- Row 1: 4 cards (D1, D2, Principal, Engine) -->
+      <div class="draft-row-3" id="rowTop4"></div>
 
-        <!-- Draft Pack Panel -->
-        <div class="panel" id="packPanel">
-          <div class="panel-head">
-            <div class="panel-title" id="rollHeading">ROLL A CONSTRUCTOR</div>
-            <div class="panel-sub" id="rollHint">Spin, then tap ONE of the five cards to sign it</div>
-          </div>
-          <div class="pack-grid" id="packGrid"></div>
-        </div>
+      <!-- Row 2: 2 cards (Livery, Pit Stops) -->
+      <div class="draft-row-2" id="rowBottom2"></div>
 
-        <!-- Team Panel -->
-        <div class="panel">
-          <div class="panel-head" style="background:#10192d;">
-            <div class="panel-title">YOUR TEAM</div>
-            <div class="team-ovr" id="teamOvr" style="color:var(--gold);font-weight:900;">OVR 0.0</div>
-          </div>
+      <div class="action-row">
+        <button class="btn-lock" id="lockStopBtn" type="button">II LOCK / STOP</button>
+        <button class="btn-replay" id="replayBtn" type="button">↻ Replay</button>
+      </div>
 
-          <div class="lineup-grid">
-            <div>
-              <div class="sub-label">Starters</div>
-              <div class="starters-row" id="startersRow"></div>
-            </div>
-            <div>
-              <div class="sub-label">Bench</div>
-              <div class="bench-row" id="benchRow"></div>
+      <!-- Chrono / Race Telemetry Drawer -->
+      <div class="drawer show" id="raceDrawer">
+        <div id="chronoBar" style="display:none;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:.78rem;font-weight:900;">
+            <span id="chronoLabel">Chrono 1950 / 2026 (0 terminées)</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-mini" id="chronoPrevBtn" type="button">◀</button>
+              <button class="btn-mini" id="chronoNextBtn" type="button">▶</button>
+              <button class="btn-mini" id="chronoRaceBtn" type="button">🏆 Simuler Saison</button>
             </div>
           </div>
-
-          <div class="bottom-bar">
-            <div>CHEMISTRY <span id="chemVal" style="color:#7dd3fc;">+0</span></div>
-            <div>MY BOOSTS <span id="boostVal" style="color:#86efac;">+0.0</span></div>
-            <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;">
-              <span id="wildStatus">Wildcard</span>
-              <button class="wildcard-btn" id="useWildBtn" type="button">USE</button>
-            </div>
+          <div class="upg-row">
+            <button class="upg-btn" id="upgCarBtn" type="button">Châssis Lv.1 (250)</button>
+            <button class="upg-btn" id="upgEngBtn" type="button">Moteur Lv.1 (250)</button>
+            <button class="upg-btn" id="upgStaffBtn" type="button">Staff Lv.1 (250)</button>
           </div>
         </div>
 
-        <!-- Standings Panel -->
-        <div class="panel standings-panel" id="standingsPanel">
-          <div id="standingsTitle" style="font-weight:900;color:var(--gold);text-align:center;"></div>
-          <div class="standings-cols">
-            <div>
-              <div class="sub-label">Constructors</div>
-              <ol id="teamStandings"></ol>
-            </div>
-            <div>
-              <div class="sub-label">Drivers of the Season</div>
-              <ol id="driverStandings"></ol>
-            </div>
+        <div class="race-log" id="raceLog">Prêt pour le week-end de course. Les points Constructeurs = D1 + D2.</div>
+        <div class="standings-grid">
+          <div class="standings-box">
+            <div style="font-weight:900;color:#7dd3fc;margin-bottom:4px;">Constructors (D1 + D2)</div>
+            <ol id="conTable"></ol>
+          </div>
+          <div class="standings-box">
+            <div style="font-weight:900;color:#fde68a;margin-bottom:4px;">Drivers Championship</div>
+            <ol id="drvTable"></ol>
           </div>
         </div>
+      </div>
+
+      <!-- Side Tab Drawer -->
+      <div class="drawer" id="sideDrawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b id="sideDrawerTitle">ICONS</b>
+          <button class="btn-mini" id="resetSaveBtn" type="button">Reset Save</button>
+        </div>
+        <div class="col-grid" id="sideGrid"></div>
       </div>
     </div>
 
-    <!-- Collection Panel -->
-    <div class="panel collection-panel" id="collectionPanel">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div class="col-filters" id="colFilters">
-          <button class="hud-btn active" data-f="all" type="button">All</button>
-          <button class="hud-btn" data-f="icon" type="button">★ Icon (&gt;90)</button>
-          <button class="hud-btn" data-f="gold" type="button">Gold (80–90)</button>
-          <button class="hud-btn" data-f="silver" type="button">Silver (70–80)</button>
-          <button class="hud-btn" data-f="bronze" type="button">Bronze (1–70)</button>
-        </div>
-        <button class="hud-btn" id="resetSaveBtn" type="button">🗑️ Reset Save</button>
-      </div>
-      <div class="col-grid" id="colGrid"></div>
-    </div>
-  </div>
-
-  <div class="overlay" id="legendOverlay">
-    <div class="legend-box">
-      <div class="legend-word" id="legendWord">LEGENDARY</div>
-      <div id="legendCardHost" style="margin:12px auto;max-width:170px;"></div>
-      <button class="wildcard-btn" id="closeLegendBtn" type="button">CLAIM</button>
-    </div>
-  </div>
-
-  <div class="overlay" id="podiumOverlay">
-    <div class="legend-box">
-      <div class="legend-word">🏆 PODIUM</div>
-      <div id="podiumCd" style="font-size:0.85rem;color:#cbd5e1;">4.0s</div>
-      <div class="podium-stage" id="podiumStage"></div>
+    <div class="side-tabs">
+      <button class="side-tab active" data-tab="icons" type="button">★ ICONS</button>
+      <button class="side-tab" data-tab="heritage" type="button">HERITAGE</button>
+      <button class="side-tab" data-tab="reserves" type="button">RESERVES</button>
     </div>
   </div>
 
   <script>
-    const SAVE_KEY = "f1_ultimate_draft_chrono_v1";
+    const SAVE_KEY = "f1_draft_chrono_detailed_v1";
 
-    const ERAS = [
-      { min: 1950, max: 1959, teams: ["Alfa Romeo", "Ferrari", "Maserati", "Mercedes-Benz", "Cooper", "BRM"] },
-      { min: 1960, max: 1969, teams: ["Lotus", "Ferrari", "BRM", "Brabham", "Cooper", "Matra", "McLaren"] },
-      { min: 1970, max: 1979, teams: ["Ferrari", "Lotus", "Tyrrell", "McLaren", "Brabham", "Williams", "Ligier"] },
-      { min: 1980, max: 1989, teams: ["McLaren", "Williams", "Ferrari", "Brabham", "Renault", "Benetton", "Lotus"] },
-      { min: 1990, max: 1999, teams: ["McLaren", "Williams", "Benetton", "Ferrari", "Jordan", "Sauber"] },
-      { min: 2000, max: 2009, teams: ["Ferrari", "Renault", "McLaren", "Williams", "Brawn GP", "Red Bull"] },
-      { min: 2010, max: 2019, teams: ["Red Bull Racing", "Mercedes", "Ferrari", "McLaren", "Lotus F1", "Force India"] },
-      { min: 2020, max: 2026, teams: ["Mercedes", "Red Bull Racing", "Ferrari", "McLaren", "Aston Martin", "Alpine", "Audi F1", "Cadillac F1"] }
+    const ICONS = [
+      { id: "senna_88", name: "Ayrton Senna", role: "d1", team: "McLaren", year: 1988, ovr: 100, emoji: "🇧🇷" },
+      { id: "schumi_04", name: "M. Schumacher", role: "d1", team: "Ferrari", year: 2004, ovr: 99, emoji: "🇩🇪" },
+      { id: "mansell_92", name: "Nigel Mansell", role: "d1", team: "Williams", year: 1992, ovr: 97, emoji: "🇬🇧" },
+      { id: "fangio_57", name: "J.M. Fangio", role: "d1", team: "Maserati", year: 1957, ovr: 98, emoji: "🇦🇷" },
+      { id: "hamilton_20", name: "Lewis Hamilton", role: "d1", team: "Mercedes", year: 2020, ovr: 97, emoji: "🇬🇧" },
+      { id: "verstappen_23", name: "Max Verstappen", role: "d1", team: "Red Bull", year: 2023, ovr: 97, emoji: "🇳🇱" },
+      { id: "clark_65", name: "Jim Clark", role: "d2", team: "Lotus", year: 1965, ovr: 96, emoji: "🏴󠁧󠁢󠁳󠁣󠁴󠁿" },
+      { id: "prost_93", name: "Alain Prost", role: "d2", team: "Williams", year: 1993, ovr: 96, emoji: "🇫🇷" },
+      { id: "lauda_77", name: "Niki Lauda", role: "d2", team: "Ferrari", year: 1977, ovr: 95, emoji: "🇦🇹" },
+      { id: "vettel_13", name: "Sebastian Vettel", role: "d2", team: "Red Bull", year: 2013, ovr: 94, emoji: "🇩🇪" },
+      { id: "alonso_06", name: "Fernando Alonso", role: "d2", team: "Renault", year: 2006, ovr: 94, emoji: "🇪🇸" },
+      { id: "hakkinen_99", name: "Mika Hakkinen", role: "d2", team: "McLaren", year: 1999, ovr: 93, emoji: "🇫🇮" },
+      { id: "todt_p", name: "Jean Todt", role: "principal", team: "Ferrari", year: 2004, ovr: 96, emoji: "👔" },
+      { id: "newey_p", name: "Adrian Newey", role: "principal", team: "Red Bull", year: 2023, ovr: 98, emoji: "📐" },
+      { id: "honda_e", name: "Honda V10", role: "engine", team: "McLaren", year: 1988, ovr: 96, emoji: "⚙️" },
+      { id: "mp44_l", name: "MP4/4", role: "livery", team: "McLaren", year: 1988, ovr: 99, emoji: "🏎️" },
+      { id: "fw14b_l", name: "FW14B Red 5", role: "livery", team: "Williams", year: 1992, ovr: 97, emoji: "🏎️" },
+      { id: "fer_pit", name: "Ferrari 1.9s Crew", role: "pitstop", team: "Ferrari", year: 2004, ovr: 95, emoji: "🛠️" }
     ];
 
-    const ICON_CARDS = [
-      { id: "senna_1988", name: "Ayrton Senna", year: 1988, team: "McLaren", type: "DRV", ovr: 100, emoji: "🇧🇷" },
-      { id: "schumi_2004", name: "Michael Schumacher", year: 2004, team: "Ferrari", type: "DRV", ovr: 99, emoji: "🇩🇪" },
-      { id: "schumi_2003", name: "Michael Schumacher", year: 2003, team: "Ferrari", type: "DRV", ovr: 95, emoji: "🇩🇪" },
-      { id: "fangio_1957", name: "J.M. Fangio", year: 1957, team: "Maserati", type: "DRV", ovr: 98, emoji: "🇦🇷" },
-      { id: "clark_1965", name: "Jim Clark", year: 1965, team: "Lotus", type: "DRV", ovr: 97, emoji: "🇬🇧" },
-      { id: "prost_1993", name: "Alain Prost", year: 1993, team: "Williams", type: "DRV", ovr: 96, emoji: "🇫🇷" },
-      { id: "lauda_1977", name: "Niki Lauda", year: 1977, team: "Ferrari", type: "DRV", ovr: 95, emoji: "🇦🇹" },
-      { id: "mp44_1988", name: "MP4/4", year: 1988, team: "McLaren", type: "CAR", ovr: 99, emoji: "🏎️" },
-      { id: "f2004_2004", name: "F2004", year: 2004, team: "Ferrari", type: "CAR", ovr: 98, emoji: "🏎️" },
-      { id: "honda_v10", name: "Honda RA168E", year: 1988, team: "McLaren", type: "ENG", ovr: 96, emoji: "⚙️" },
-      { id: "fer_v10", name: "Ferrari Tipo 052", year: 2003, team: "Ferrari", type: "ENG", ovr: 94, emoji: "⚙️" },
-      { id: "pit_fer04", name: "Ferrari Pit Crew", year: 2004, team: "Ferrari", type: "PIT", ovr: 93, emoji: "🛠️" }
+    const CIRCUITS = [
+      { name: "SUZUKA", laps: 53, d: "M12 36 C28 36, 36 12, 54 14 C68 16, 62 32, 78 26 C92 20, 108 10, 118 22 C126 34, 98 42, 72 40 C48 38, 26 42, 12 36 Z" },
+      { name: "SPA-FRANCORCHAMPS", laps: 44, d: "M10 34 L34 34 L50 12 L64 26 L92 14 L120 20 L114 38 L74 36 L44 42 Z" },
+      { name: "MONZA", laps: 53, d: "M10 22 L106 16 L122 28 L104 40 L26 40 L10 32 Z" },
+      { name: "INTERLAGOS", laps: 71, d: "M16 14 L98 14 L118 26 L88 30 L96 42 L26 42 L14 28 Z" },
+      { name: "SILVERSTONE", laps: 52, d: "M14 36 L34 14 L82 14 L116 24 L98 38 L52 36 L34 42 Z" },
+      { name: "MONACO", laps: 78, d: "M14 38 L14 14 L64 14 L64 24 L114 24 L114 40 L52 40 L38 30 Z" },
+      { name: "ZANDVOORT", laps: 72, d: "M12 36 C28 10, 96 10, 118 34 C94 42, 34 42, 12 36 Z" },
+      { name: "AUSTIN (COTA)", laps: 56, d: "M10 36 L38 14 L62 28 L86 12 L118 22 L92 40 L38 40 Z" }
     ];
 
-    const ERA_ICONS = {
-      1957: ["J.M. Fangio", "Stirling Moss"],
-      1965: ["Jim Clark", "Jackie Stewart"],
-      1977: ["Niki Lauda", "Jody Scheckter"],
-      1988: ["Ayrton Senna", "Alain Prost"],
-      1993: ["Alain Prost", "Ayrton Senna"],
-      2004: ["Michael Schumacher", "Rubens Barrichello"],
-      2020: ["Lewis Hamilton", "Max Verstappen"]
-    };
-
-    const FIRST = ["Mateo", "Lukas", "Kenji", "Soren", "Henrik", "Dario", "Tomas", "Nolan", "Cedric", "Rohan", "Bram", "Kieran", "Yuki", "Enzo", "Mika", "Callum"];
-    const LAST = ["Vance", "Kovacs", "Lindholm", "Sato", "Moretti", "Alvarez", "Berger", "Novak", "Kerr", "Reyes", "Bauer", "Tavares", "Dalton", "Halvorsen"];
-    const STARTER_SLOTS = ["DRV1", "DRV2", "CAR", "ENG", "PIT"];
+    const DRIVERS_POOL = ["Max Verstappen", "Charles Leclerc", "Lando Norris", "Oscar Piastri", "George Russell", "Nico Hulkenberg", "Carlos Sainz", "Pierre Gasly", "Esteban Ocon", "Alex Albon"];
+    const PRINCIPALS_POOL = ["Frederic Vasseur", "Toto Wolff", "Christian Horner", "Andrea Stella", "James Vowles"];
+    const ENGINES_POOL = ["Ferrari", "Mercedes", "Honda RBPT", "Renault", "Cadillac"];
+    const LIVERIES_POOL = ["Ferrari", "McLaren", "Red Bull", "Mercedes", "Williams", "Racing Bulls (VCARB)"];
+    const PITS_POOL = ["Ferrari", "Red Bull", "McLaren", "Mercedes", "Aston Martin"];
 
     const state = {
-      mode: "draft", // draft | chrono | collection
-      year: 2003,
-      team: "Ferrari",
-      spinning: false,
-      speed2x: false,
-      autoSpin: false,
-      superRoll: false,
-      rerolls: 25,
-      superCharges: 2,
-      cash: 1500,
-      gems: 250,
-      wildcards: 3,
-      benchUnlocked: 1,
-      pack: [],
-      signedThisRoll: false,
-      starters: { DRV1: null, DRV2: null, CAR: null, ENG: null, PIT: null },
-      bench: [null, null, null, null],
-      unlockedIds: new Set(),
-      catalogCustom: {},
-      colFilter: "all",
+      mode: "draft", // draft | chrono
+      year: 1950,
       chronoYear: 1950,
-      chronoCompleted: [],
-      upgrades: { car: 1, eng: 1, staff: 1 }
+      chronoDone: [],
+      credits: 0,
+      spinning: false,
+      activeTab: "icons",
+      circuits: [CIRCUITS[6], CIRCUITS[0], CIRCUITS[7]],
+      locked: { d1: false, d2: false, principal: false, engine: false, livery: false, pitstop: false },
+      upgrades: { car: 1, eng: 1, staff: 1 },
+      unlockedIds: new Set(),
+      reserves: [],
+      cards: {}
     };
 
     const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const teamsForYear = (y) => (ERAS.find(e => y >= e.min && y <= e.max) || ERAS[0]).teams;
 
-    // 1-70 Bronze, 70-80 Silver, 80-90 Gold, >90 Icon Super Rare (Purple)
-    function rarityOf(ovr) {
+    // 1-70 Bronze, 70-80 Silver, 80-90 Gold, >90 Super Rare Icon (Purple)
+    function rarity(ovr) {
       if (ovr > 90) return { key: "icon", label: "★ ICON" };
       if (ovr > 80) return { key: "gold", label: "GOLD" };
       if (ovr > 70) return { key: "silver", label: "SILVER" };
@@ -568,13 +374,9 @@
     function save() {
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
-          year: state.year, team: state.team, rerolls: state.rerolls,
-          superCharges: state.superCharges, cash: state.cash, gems: state.gems,
-          wildcards: state.wildcards, benchUnlocked: state.benchUnlocked,
-          starters: state.starters, bench: state.bench,
-          unlockedIds: [...state.unlockedIds], catalogCustom: state.catalogCustom,
-          chronoYear: state.chronoYear, chronoCompleted: state.chronoCompleted,
-          upgrades: state.upgrades
+          year: state.year, chronoYear: state.chronoYear, chronoDone: state.chronoDone,
+          credits: state.credits, locked: state.locked, upgrades: state.upgrades,
+          unlockedIds: [...state.unlockedIds], reserves: state.reserves, cards: state.cards
         }));
       } catch {}
     }
@@ -582,384 +384,312 @@
     function load() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return;
+        if (!raw) return false;
         const d = JSON.parse(raw);
         Object.assign(state, {
-          year: d.year ?? 2003, team: d.team ?? "Ferrari",
-          rerolls: d.rerolls ?? 25, superCharges: d.superCharges ?? 2,
-          cash: d.cash ?? 1500, gems: d.gems ?? 250, wildcards: d.wildcards ?? 3,
-          benchUnlocked: d.benchUnlocked ?? 1,
-          starters: { ...state.starters, ...(d.starters || {}) },
-          bench: d.bench || [null, null, null, null],
-          catalogCustom: d.catalogCustom || {},
-          chronoYear: d.chronoYear ?? 1950,
-          chronoCompleted: d.chronoCompleted || [],
-          upgrades: { car: 1, eng: 1, staff: 1, ...(d.upgrades || {}) }
+          year: d.year ?? 1950, chronoYear: d.chronoYear ?? 1950, chronoDone: d.chronoDone || [],
+          credits: d.credits ?? 0, locked: { ...state.locked, ...(d.locked || {}) },
+          upgrades: { car: 1, eng: 1, staff: 1, ...(d.upgrades || {}) },
+          reserves: d.reserves || [], cards: d.cards || {}
         });
         state.unlockedIds = new Set(d.unlockedIds || []);
-      } catch {}
+        return Object.keys(state.cards).length === 6;
+      } catch { return false; }
     }
 
-    function registerCard(card) {
-      state.unlockedIds.add(card.id);
-      state.catalogCustom[card.id] = card;
-      save();
-    }
-
-    function seasonGrid(year) {
-      const teams = teamsForYear(year);
-      const specials = ERA_ICONS[year] || [];
-      const rows = [];
-      for (let i = 0; i < 16; i++) {
-        const team = teams[i % teams.length];
-        const name = specials[i] || `${pick(FIRST)} ${pick(LAST)}`;
-        const base = 66 + Math.floor(((year - 1950) / 76) * 16) + rand(-6, 12);
-        const ovr = Math.min(99, Math.max(58, base));
-        rows.push({ name, team, ovr });
+    function rollCard(role, year) {
+      const iconPool = ICONS.filter(c => c.role === role);
+      const iconChance = year === 1988 || year === 1992 || year === 2004 ? 0.34 : 0.18;
+      if (iconPool.length && Math.random() < iconChance) {
+        const ic = pick(iconPool);
+        return { ...ic };
       }
-      return rows;
+      const ovr = rand(56, 90);
+      if (role === "d1" || role === "d2") return { id: `${role}_${year}_${Math.random()}`, name: pick(DRIVERS_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "🪖" };
+      if (role === "principal") return { id: `p_${year}_${Math.random()}`, name: pick(PRINCIPALS_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "👔" };
+      if (role === "engine") return { id: `e_${year}_${Math.random()}`, name: pick(ENGINES_POOL), role, team: pick(ENGINES_POOL), year, ovr, emoji: "⚙️" };
+      if (role === "livery") return { id: `l_${year}_${Math.random()}`, name: pick(LIVERIES_POOL), role, team: pick(LIVERIES_POOL), year, ovr, emoji: "🏎️" };
+      return { id: `pit_${year}_${Math.random()}`, name: pick(PITS_POOL), role, team: pick(PITS_POOL), year, ovr, emoji: "🛠️" };
     }
 
-    function rollPack(year, team, isSuper) {
-      const types = ["DRV", "DRV", "CAR", "ENG", "PIT"];
-      return types.map((type) => {
-        const iconPool = ICON_CARDS.filter(c => c.type === type);
-        const chance = isSuper ? 0.42 : 0.14;
-        if (iconPool.length && Math.random() < chance) {
-          const ic = pick(iconPool);
-          return { ...ic };
-        }
-        const ovr = isSuper ? rand(76, 94) : rand(56, 90);
-        const name = type === "DRV"
-          ? `${pick(FIRST)} ${pick(LAST)}`
-          : type === "CAR" ? `${team} ${year} Chassis`
-          : type === "ENG" ? `${team} Power Unit`
-          : `${team} Pit Crew`;
-        const id = `${type}_${year}_${team}_${name}`.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-        return {
-          id, name, year, team, type, ovr,
-          emoji: type === "DRV" ? "🪖" : type === "CAR" ? "🏎️" : type === "ENG" ? "⚙️" : "🛠️"
-        };
+    function generateDraft(year) {
+      const roles = ["d1", "d2", "principal", "engine", "livery", "pitstop"];
+      roles.forEach(r => {
+        if (!state.locked[r] || !state.cards[r]) state.cards[r] = rollCard(r, year);
+        state.unlockedIds.add(state.cards[r].id);
       });
     }
 
-    function spinInterval(ms, fn) {
-      return new Promise(res => {
-        const t0 = performance.now();
-        const iv = setInterval(() => {
-          fn();
-          if (performance.now() - t0 >= ms) { clearInterval(iv); res(); }
-        }, 75);
-      });
-    }
-
-    async function doSpin(useSuper = false) {
+    function spinDraft(durationMs = 2200) {
       if (state.spinning) return;
-      if (useSuper && state.superCharges <= 0) return;
-      if (useSuper) state.superCharges -= 1;
       state.spinning = true;
-      state.signedThisRoll = false;
-      document.getElementById("spinBtn").classList.add("spinning");
-
-      const mult = state.speed2x ? 0.5 : 1;
-      let y = state.year;
-      await spinInterval(3000 * mult, () => {
-        y = rand(1950, 2026);
-        document.getElementById("wheelYear").textContent = y;
-      });
-      state.year = y;
-
-      const pool = teamsForYear(y);
-      let t = pick(pool);
-      await spinInterval(2000 * mult, () => {
-        t = pick(pool);
-        document.getElementById("wheelTeam").textContent = t.toUpperCase();
-      });
-      state.team = t;
-
-      state.pack = rollPack(y, t, state.superRoll || useSuper);
-      state.pack.forEach(registerCard);
-      const bestIcon = [...state.pack].sort((a,b) => b.ovr - a.ovr).find(c => c.ovr > 90);
-
-      state.spinning = false;
-      document.getElementById("spinBtn").classList.remove("spinning");
-      save();
-      render();
-
-      if (bestIcon && Math.random() < 0.75) {
-        const r = rarityOf(bestIcon.ovr);
-        document.getElementById("legendWord").textContent = r.key === "icon" ? "★ ICON SUPER RARE" : "LEGENDARY";
-        document.getElementById("legendCardHost").innerHTML = `
-          <div class="f1-card rar-${r.key}">
-            <div class="card-top"><span class="ovr-box">${bestIcon.ovr}</span><span class="type-box">${bestIcon.type}</span></div>
-            <div class="art-box">${bestIcon.emoji}</div>
-            <div><div class="card-name">${bestIcon.name}</div><div class="card-meta">${bestIcon.year} · ${bestIcon.team}</div></div>
-          </div>`;
-        document.getElementById("legendOverlay").classList.add("open");
-      }
-    }
-
-    function signCard(index) {
-      if (state.signedThisRoll || !state.pack[index]) return;
-      const card = state.pack[index];
-      registerCard(card);
-      if (card.type === "DRV") {
-        if (!state.starters.DRV1) state.starters.DRV1 = card;
-        else if (!state.starters.DRV2) state.starters.DRV2 = card;
-        else placeInBench(card);
-      } else {
-        if (!state.starters[card.type]) state.starters[card.type] = card;
-        else placeInBench(card);
-      }
-      state.signedThisRoll = true;
-      save();
-      render();
-      if (state.autoSpin && state.rerolls > 0) {
-        state.rerolls -= 1;
-        doSpin(false);
-      }
-    }
-
-    function placeInBench(card) {
-      const idx = state.bench.findIndex((b, i) => i < state.benchUnlocked && !b);
-      state.bench[idx !== -1 ? idx : 0] = card;
-    }
-
-    function computeTeamStats() {
-      const filled = STARTER_SLOTS.map(k => state.starters[k]).filter(Boolean);
-      const upgBonus = (state.upgrades.car + state.upgrades.eng + state.upgrades.staff - 3) * 1.4;
-      const baseOvr = filled.length ? filled.reduce((a,c) => a + c.ovr, 0) / filled.length : 68;
-      const ovr = Math.min(100, baseOvr + upgBonus).toFixed(1);
-      const teams = filled.map(c => c.team);
-      const sameTeam = teams.length ? Math.max(...Object.values(teams.reduce((m,t) => (m[t]=(m[t]||0)+1, m), {}))) : 0;
-      const chem = sameTeam >= 4 ? 5 : sameTeam >= 3 ? 3 : sameTeam >= 2 ? 1 : 0;
-      const boost = (state.bench.filter(Boolean).length * 0.4 + state.upgrades.staff * 0.2).toFixed(1);
-      return { filledCount: filled.length, ovr, chem, boost };
-    }
-
-    async function raceChronoSeason() {
-      const y = state.chronoYear;
-      const rivals = seasonGrid(y);
-      const stats = computeTeamStats();
-      const myOvr = Number(stats.ovr) + stats.chem * 0.5;
-      const myTeam = `${state.team} (${y})`;
-
-      const teams = [
-        { name: myTeam, ovr: myOvr, pts: 0, isMe: true },
-        ...teamsForYear(y).filter(t => t !== state.team).map((t, i) => ({ name: t, ovr: 68 + ((y - 1950)/76)*18 + rand(-6,8), pts: 0, isMe: false }))
-      ];
-
-      const drivers = [
-        { name: state.starters.DRV1?.name || "Chrono D1", team: myTeam, ovr: state.starters.DRV1?.ovr || myOvr, pts: 0, isMe: true },
-        { name: state.starters.DRV2?.name || "Chrono D2", team: myTeam, ovr: state.starters.DRV2?.ovr || myOvr, pts: 0, isMe: true },
-        ...rivals.map((r, i) => ({ name: r.name, team: teams[(i % (teams.length - 1)) + 1].name, ovr: r.ovr, pts: 0, isMe: false }))
-      ];
-
-      const ptsTable = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-      for (let gp = 0; gp < 5; gp++) {
-        const order = [...drivers].sort((a,b) => (b.ovr + rand(-13,13)) - (a.ovr + rand(-13,13)));
-        order.forEach((d, i) => {
-          const p = ptsTable[i] || 0;
-          d.pts += p;
-          const t = teams.find(x => x.name === d.team);
-          if (t) t.pts += p;
-        });
-      }
-      teams.sort((a,b) => b.pts - a.pts);
-      drivers.sort((a,b) => b.pts - a.pts);
-
-      const podium = [teams[1], teams[0], teams[2]].filter(Boolean);
-      document.getElementById("podiumStage").innerHTML = podium.map((t,i) => `<div class="step ${["s2","s1","s3"][i]}"><div>P${[2,1,3][i]}</div><div style="font-size:.76rem;margin-top:4px;">${t.name}</div><div style="font-size:.68rem;">${t.pts} pts</div></div>`).join("");
-      const ov = document.getElementById("podiumOverlay");
-      ov.classList.add("open");
+      const targetYear = state.mode === "chrono" ? state.chronoYear : rand(1950, 2026);
+      document.getElementById("statusBanner").textContent = "Spinning — press LOCK / STOP.";
       const t0 = performance.now();
-      await new Promise(res => {
-        const tick = (now) => {
-          const rem = Math.max(0, 4 - (now - t0)/1000);
-          document.getElementById("podiumCd").textContent = `${rem.toFixed(1)}s`;
-          if (rem <= 0) { ov.classList.remove("open"); res(); } else requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+      const iv = setInterval(() => {
+        const y = state.mode === "chrono" ? state.chronoYear : rand(1950, 2026);
+        generateDraft(y);
+        renderCards();
+        if (performance.now() - t0 >= durationMs) {
+          clearInterval(iv);
+          state.year = targetYear;
+          state.spinning = false;
+          document.getElementById("statusBanner").textContent = `Locked ${targetYear} — tap cards to reserve or Race Weekend.`;
+          save();
+          render();
+        }
+      }, 110);
+    }
+
+    function renderCircuits() {
+      const y = state.mode === "chrono" ? state.chronoYear : state.year;
+      document.getElementById("circuitsTitle").textContent = `Racing Circuits (${y} Season):`;
+      document.getElementById("circuitsGrid").innerHTML = state.circuits.map(c => `
+        <div class="track-card">
+          <div class="track-name">${c.name}</div>
+          <svg class="track-svg" viewBox="0 0 130 50">
+            <path d="${c.d}" fill="none" stroke="#0f172a" stroke-width="4" stroke-linejoin="round" />
+          </svg>
+          <div class="track-laps">${c.laps} laps</div>
+          <div class="track-res" id="res_${c.name.replace(/\W+/g,"_")}">—</div>
+        </div>
+      `).join("");
+    }
+
+    function cardSlotHtml(role, label) {
+      const c = state.cards[role];
+      const rar = c ? rarity(c.ovr) : { key: "silver", label: "--" };
+      const isLocked = state.locked[role];
+      return `
+        <div class="slot-wrap">
+          <div class="slot-lbl">${label}</div>
+          <div class="slot-sublbl">${c ? c.name : ""}</div>
+          <div class="dcard rar-${rar.key} ${isLocked ? "locked" : ""}" data-role="${role}">
+            <div class="dcard-top">
+              <span class="dcard-ovr">${c ? c.ovr : "--"}</span>
+              <span class="dcard-badge">${isLocked ? "LOCK" : (c ? c.year : "")}</span>
+            </div>
+            <div class="dcard-art">${c ? c.emoji : "🏎️"}</div>
+            <div class="dcard-rar">${rar.label}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCards() {
+      document.getElementById("rowTop4").innerHTML =
+        cardSlotHtml("d1", "Driver 1") +
+        cardSlotHtml("d2", "Driver 2") +
+        cardSlotHtml("principal", "Team Principal") +
+        cardSlotHtml("engine", "Engine");
+      document.getElementById("rowBottom2").innerHTML =
+        cardSlotHtml("livery", "Livery") +
+        cardSlotHtml("pitstop", "Pit Stops");
+
+      document.querySelectorAll(".dcard").forEach(el => {
+        el.addEventListener("click", () => {
+          const r = el.dataset.role;
+          state.locked[r] = !state.locked[r];
+          if (state.cards[r] && !state.reserves.some(x => x.id === state.cards[r].id)) {
+            state.reserves.unshift(state.cards[r]);
+            state.reserves = state.reserves.slice(0, 12);
+          }
+          save();
+          render();
+        });
       });
+    }
 
-      const tRank = teams.findIndex(t => t.isMe) + 1;
-      const dRank = drivers.findIndex(d => d.isMe) + 1;
-      const cashReward = (tRank === 1 ? 650 : tRank <= 3 ? 350 : 180) + (dRank === 1 ? 300 : 100);
-      state.cash += cashReward;
-      state.rerolls += 3;
-      state.gems += 20;
-      if (!state.chronoCompleted.includes(y)) state.chronoCompleted.push(y);
-      if (y < 2026) state.chronoYear = y + 1;
+    function raceWeekend(fullSeason = false) {
+      const y = state.mode === "chrono" ? state.chronoYear : state.year;
+      const upgBonus = (state.upgrades.car + state.upgrades.eng + state.upgrades.staff - 3) * 1.3;
+      const d1Card = state.cards.d1 || { name: "D1", ovr: 75 };
+      const d2Card = state.cards.d2 || { name: "D2", ovr: 72 };
+      const carBoost = ((state.cards.livery?.ovr || 75) + (state.cards.engine?.ovr || 75) + (state.cards.pitstop?.ovr || 75)) / 3 * 0.15 + upgBonus;
+
+      const myTeamName = `${state.cards.livery?.name || "Draft"} (${y})`;
+      const rivals = Array.from({ length: 9 }, (_, i) => ({
+        name: `Rival ${i + 1}`,
+        d1: `${pick(DRIVERS_POOL)}`,
+        d2: `${pick(DRIVERS_POOL)}`,
+        d1Ovr: rand(66, 94),
+        d2Ovr: rand(62, 90),
+        carOvr: rand(66, 93),
+        d1Pts: 0,
+        d2Pts: 0
+      }));
+
+      const myEntry = {
+        name: myTeamName,
+        d1: d1Card.name,
+        d2: d2Card.name,
+        d1Ovr: Math.min(100, d1Card.ovr + carBoost),
+        d2Ovr: Math.min(100, d2Card.ovr + carBoost),
+        carOvr: 75 + carBoost,
+        d1Pts: 0,
+        d2Pts: 0,
+        isMe: true
+      };
+
+      const allTeams = [myEntry, ...rivals];
+      const ptsTable = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+      const rounds = fullSeason ? 5 : state.circuits.length;
+      const logs = [];
+
+      for (let r = 0; r < rounds; r++) {
+        const track = state.circuits[r % state.circuits.length];
+        const weather = pick(["☀️ Dry", "⛅ Cloudy", "🌧️ Rain", "🌦️ Damp"]);
+        const sc = Math.random() < 0.35 ? "Safety Car lap 24" : "Clean run";
+        const runners = [];
+        allTeams.forEach(t => {
+          runners.push({ team: t, slot: "d1", name: t.d1, score: t.d1Ovr + rand(-14, 14) + (weather.includes("Rain") && (t.isMe && (state.cards.principal?.ovr || 0) > 88) ? 6 : 0) });
+          runners.push({ team: t, slot: "d2", name: t.d2, score: t.d2Ovr + rand(-14, 14) });
+        });
+        runners.sort((a, b) => b.score - a.score);
+        runners.forEach((rn, idx) => {
+          const p = ptsTable[idx] || 0;
+          if (rn.slot === "d1") rn.team.d1Pts += p;
+          else rn.team.d2Pts += p;
+        });
+        const myP1 = runners.findIndex(x => x.team.isMe && x.slot === "d1") + 1;
+        const myP2 = runners.findIndex(x => x.team.isMe && x.slot === "d2") + 1;
+        const resEl = document.getElementById(`res_${track.name.replace(/\W+/g,"_")}`);
+        if (resEl) resEl.textContent = `D1 P${myP1} · D2 P${myP2}`;
+        logs.push(`<b>${track.name}</b> (${weather}, ${sc}) → Winner: <b>${runners[0].name}</b> | You: D1 P${myP1}, D2 P${myP2}`);
+      }
+
+      // Constructor points = strictly D1 + D2
+      const conStandings = allTeams.map(t => ({
+        name: t.name,
+        d1Pts: t.d1Pts,
+        d2Pts: t.d2Pts,
+        total: t.d1Pts + t.d2Pts,
+        isMe: !!t.isMe
+      })).sort((a, b) => b.total - a.total);
+
+      const drvStandings = allTeams.flatMap(t => [
+        { name: `${t.d1} (${t.name})`, pts: t.d1Pts, isMe: !!t.isMe },
+        { name: `${t.d2} (${t.name})`, pts: t.d2Pts, isMe: !!t.isMe }
+      ]).sort((a, b) => b.pts - a.pts);
+
+      const myRank = conStandings.findIndex(x => x.isMe) + 1;
+      const gain = myRank === 1 ? 450 : myRank <= 3 ? 250 : 120;
+      state.credits += gain;
+
+      if (state.mode === "chrono") {
+        if (!state.chronoDone.includes(y)) state.chronoDone.push(y);
+        if (y < 2026) state.chronoYear = y + 1;
+      }
+
+      document.getElementById("raceLog").innerHTML = logs.join("<br>") + `<br><span style="color:#fde68a;">Constructor Rank #${myRank} (D1+D2) · +${gain} CR</span>`;
+      document.getElementById("conTable").innerHTML = conStandings.map(c => `<li class="${c.isMe ? "me" : ""}">${c.name} — <b>${c.total}</b> (${c.d1Pts}+${c.d2Pts})</li>`).join("");
+      document.getElementById("drvTable").innerHTML = drvStandings.slice(0, 12).map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} — ${d.pts}</li>`).join("");
       save();
-
-      document.getElementById("standingsTitle").textContent = `Saison ${y} — Team #${tRank} · Best Driver #${dRank} · +${cashReward} CASH`;
-      document.getElementById("teamStandings").innerHTML = teams.map(t => `<li class="${t.isMe ? "me" : ""}">${t.name} — ${t.pts}</li>`).join("");
-      document.getElementById("driverStandings").innerHTML = drivers.map(d => `<li class="${d.isMe ? "me" : ""}">${d.name} (${d.team}) — ${d.pts}</li>`).join("");
-      document.getElementById("standingsPanel").classList.add("show");
-      document.getElementById("chronoStatus").textContent = `Terminé ${y} ! Passage à ${state.chronoYear}.`;
       render();
     }
 
-    function upgradePart(key) {
-      const cost = 300 * state.upgrades[key];
-      if (state.cash < cost) return;
-      state.cash -= cost;
-      state.upgrades[key] += 1;
-      save();
-      render();
-    }
-
-    function renderCollection() {
-      const catalog = [...ICON_CARDS, ...Object.values(state.catalogCustom).filter(c => !ICON_CARDS.some(i => i.id === c.id))];
-      const owned = catalog.filter(c => state.unlockedIds.has(c.id)).length;
-      document.getElementById("colCount").textContent = `${owned}/${catalog.length}`;
-      const list = catalog.filter(c => state.colFilter === "all" || rarityOf(c.ovr).key === state.colFilter);
-      document.getElementById("colGrid").innerHTML = list.map(c => {
-        const isOwned = state.unlockedIds.has(c.id);
-        const r = rarityOf(c.ovr);
-        return `<div class="col-item ${isOwned ? "owned" : ""} ${r.key}"><div style="font-weight:900;font-size:.82rem;">${c.emoji || "🏎️"} ${c.name}</div><div style="font-size:.68rem;color:#cbd5e1;margin-top:3px;">${r.label} · ${c.ovr} OVR · ${c.year}</div></div>`;
-      }).join("");
+    function renderSideDrawer() {
+      const box = document.getElementById("sideGrid");
+      const title = document.getElementById("sideDrawerTitle");
+      if (state.activeTab === "icons") {
+        title.textContent = `ICONS (${ICONS.filter(i => state.unlockedIds.has(i.id)).length}/${ICONS.length})`;
+        box.innerHTML = ICONS.map(ic => {
+          const owned = state.unlockedIds.has(ic.id);
+          const r = rarity(ic.ovr);
+          return `<div class="col-card ${owned ? "owned" : ""} ${r.key}"><b>${ic.emoji} ${ic.name}</b><br>${ic.year} · ${ic.ovr} OVR</div>`;
+        }).join("");
+      } else if (state.activeTab === "heritage") {
+        title.textContent = `HERITAGE CHRONO (${state.chronoDone.length}/77 seasons)`;
+        box.innerHTML = Array.from({ length: 77 }, (_, i) => 1950 + i).map(y => {
+          const done = state.chronoDone.includes(y);
+          return `<div class="col-card ${done ? "owned gold" : ""}"><b>${y}</b> · ${done ? "DONE" : "OPEN"}</div>`;
+        }).join("");
+      } else {
+        title.textContent = `RESERVES (${state.reserves.length})`;
+        box.innerHTML = state.reserves.map(c => `<div class="col-card owned ${rarity(c.ovr).key}"><b>${c.emoji} ${c.name}</b><br>${c.role.toUpperCase()} · ${c.ovr}</div>`).join("");
+      }
     }
 
     function render() {
-      document.getElementById("chronoBadge").textContent = `${state.chronoYear}/2026`;
-      document.getElementById("rerollsVal").textContent = state.rerolls;
-      document.getElementById("rerollCost").textContent = state.rerolls;
-      document.getElementById("superVal").textContent = state.superCharges;
-      document.getElementById("cashVal").textContent = state.cash.toLocaleString();
-      document.getElementById("gemsVal").textContent = state.gems.toLocaleString();
-      document.getElementById("wildVal").textContent = state.wildcards;
-      document.getElementById("wheelYear").textContent = state.year;
-      document.getElementById("wheelTeam").textContent = state.team.toUpperCase();
-
-      document.getElementById("speedBtn").textContent = state.speed2x ? "⏩ SPEED 2x" : "⏩ SPEED 1x";
-      document.getElementById("speedBtn").classList.toggle("on", state.speed2x);
-      document.getElementById("autoBtn").textContent = state.autoSpin ? "🔁 AUTO ON" : "🔁 AUTO OFF";
-      document.getElementById("autoBtn").classList.toggle("on", state.autoSpin);
-      document.getElementById("superState").textContent = state.superRoll ? "ON" : "OFF";
-
-      document.getElementById("chronoPanel").classList.toggle("show", state.mode === "chrono");
-      document.getElementById("draftWorkspace").style.display = state.mode === "collection" ? "none" : "grid";
-      document.getElementById("collectionPanel").classList.toggle("show", state.mode === "collection");
-
-      document.getElementById("chronoTitle").textContent = `MODE CHRONO — SAISON ${state.chronoYear}`;
-      document.getElementById("chronoProgressSub").textContent = `${state.chronoCompleted.length} / 77 saisons terminées`;
-      document.getElementById("lvCar").textContent = state.upgrades.car;
-      document.getElementById("lvEng").textContent = state.upgrades.eng;
-      document.getElementById("lvStaff").textContent = state.upgrades.staff;
-      document.getElementById("upgCarBtn").textContent = `Upgrade (${300 * state.upgrades.car} CASH)`;
-      document.getElementById("upgEngBtn").textContent = `Upgrade (${300 * state.upgrades.eng} CASH)`;
-      document.getElementById("upgStaffBtn").textContent = `Upgrade (${300 * state.upgrades.staff} CASH)`;
-
-      const rivals = seasonGrid(state.chronoYear);
-      document.getElementById("chronoGridPreview").innerHTML = rivals.map(r => `<div class="rival-chip"><span>${r.name}</span><b>${r.ovr}</b></div>`).join("");
-
-      const packGrid = document.getElementById("packGrid");
-      packGrid.innerHTML = state.pack.map((c, i) => {
-        const r = rarityOf(c.ovr);
-        return `
-          <div class="f1-card rar-${r.key}" data-idx="${i}" style="${state.signedThisRoll ? "opacity:.65" : ""}">
-            <div class="card-top"><span class="ovr-box">${c.ovr}</span><span class="type-box">${c.type}</span></div>
-            <div class="art-box">${c.emoji}</div>
-            <div><div class="card-name">${c.name}</div><div class="card-meta">${c.year} · ${c.team}</div><div class="card-rar">${r.label}</div></div>
-          </div>`;
-      }).join("");
-      packGrid.querySelectorAll("[data-idx]").forEach(el => el.addEventListener("click", () => signCard(+el.dataset.idx)));
-
-      const stats = computeTeamStats();
-      document.getElementById("lineupProgress").textContent = `${stats.filledCount}/5`;
-      document.getElementById("teamOvr").textContent = `OVR ${stats.ovr}`;
-      document.getElementById("chemVal").textContent = `+${stats.chem}`;
-      document.getElementById("boostVal").textContent = `+${stats.boost}`;
-
-      document.getElementById("startersRow").innerHTML = STARTER_SLOTS.map(slot => {
-        const c = state.starters[slot];
-        return `<div class="slot-card"><div class="slot-title">${slot}</div><div style="font-size:1.2rem;">${c ? c.emoji : "＋"}</div><div style="font-size:.66rem;font-weight:900;">${c ? `${c.ovr} ${c.name.split(" ").pop()}` : "Empty"}</div></div>`;
-      }).join("");
-
-      document.getElementById("benchRow").innerHTML = Array.from({ length: 4 }, (_, i) => {
-        if (i >= state.benchUnlocked) {
-          return `<div class="slot-card locked-bench" data-unlock-bench="${i}"><div class="slot-title">BENCH ${i+1}</div><div style="font-size:1rem;">🔒</div><div style="font-size:.62rem;color:#fde68a;">💎 100</div></div>`;
-        }
-        const c = state.bench[i];
-        return `<div class="slot-card"><div class="slot-title">BENCH ${i+1}</div><div style="font-size:1.15rem;">${c ? c.emoji : "—"}</div><div style="font-size:.64rem;font-weight:800;">${c ? c.ovr : "Free"}</div></div>`;
-      }).join("");
-
-      document.querySelectorAll("[data-unlock-bench]").forEach(el => el.addEventListener("click", () => {
-        if (state.gems < 100) return;
-        state.gems -= 100; state.benchUnlocked += 1; save(); render();
-      }));
-
-      renderCollection();
+      const activeYear = state.mode === "chrono" ? state.chronoYear : state.year;
+      document.getElementById("seasonPill").textContent = `F1 ${activeYear}`;
+      document.getElementById("iconCountPill").textContent = `Icons: ${ICONS.filter(i => state.unlockedIds.has(i.id)).length}`;
+      document.getElementById("crPill").textContent = `${state.credits} CR`;
+      document.getElementById("chronoBar").style.display = state.mode === "chrono" ? "flex" : "none";
+      document.getElementById("chronoLabel").textContent = `Chrono ${state.chronoYear} / 2026 (${state.chronoDone.length} terminées)`;
+      document.getElementById("upgCarBtn").textContent = `Châssis Lv.${state.upgrades.car} (${250 * state.upgrades.car})`;
+      document.getElementById("upgEngBtn").textContent = `Moteur Lv.${state.upgrades.eng} (${250 * state.upgrades.eng})`;
+      document.getElementById("upgStaffBtn").textContent = `Staff Lv.${state.upgrades.staff} (${250 * state.upgrades.staff})`;
+      const avg = Math.round(Object.values(state.cards).reduce((a, c) => a + (c?.ovr || 0), 0) / 6);
+      document.getElementById("ratingBtn").textContent = `Rating: ${avg || "--"}`;
+      renderCircuits();
+      renderCards();
+      renderSideDrawer();
     }
 
-    document.getElementById("viewDraftBtn").addEventListener("click", () => {
+    document.getElementById("newCircuitsBtn").addEventListener("click", () => {
+      state.circuits = [pick(CIRCUITS), pick(CIRCUITS), pick(CIRCUITS)];
+      renderCircuits();
+    });
+    document.getElementById("lockStopBtn").addEventListener("click", () => {
+      state.spinning = false;
+      document.getElementById("statusBanner").textContent = "Draft locked.";
+      save();
+    });
+    document.getElementById("replayBtn").addEventListener("click", () => spinDraft(2000));
+    document.getElementById("raceWeekendBtn").addEventListener("click", () => raceWeekend(false));
+    document.getElementById("chronoRaceBtn").addEventListener("click", () => raceWeekend(true));
+    document.getElementById("chronoPrevBtn").addEventListener("click", () => { state.chronoYear = Math.max(1950, state.chronoYear - 1); save(); render(); });
+    document.getElementById("chronoNextBtn").addEventListener("click", () => { state.chronoYear = Math.min(2026, state.chronoYear + 1); save(); render(); });
+
+    ["car", "eng", "staff"].forEach(k => {
+      document.getElementById(`upg${k[0].toUpperCase() + k.slice(1)}Btn`).addEventListener("click", () => {
+        const cost = 250 * state.upgrades[k];
+        if (state.credits < cost) return;
+        state.credits -= cost;
+        state.upgrades[k] += 1;
+        save();
+        render();
+      });
+    });
+
+    document.getElementById("modeDraftBtn").addEventListener("click", () => {
       state.mode = "draft";
-      document.getElementById("viewDraftBtn").classList.add("active");
-      document.getElementById("viewChronoBtn").classList.remove("active");
-      document.getElementById("viewColBtn").classList.remove("active");
+      document.getElementById("modeDraftBtn").classList.add("active");
+      document.getElementById("modeChronoBtn").classList.remove("active");
       render();
     });
-    document.getElementById("viewChronoBtn").addEventListener("click", () => {
+    document.getElementById("modeChronoBtn").addEventListener("click", () => {
       state.mode = "chrono";
-      document.getElementById("viewChronoBtn").classList.add("active");
-      document.getElementById("viewDraftBtn").classList.remove("active");
-      document.getElementById("viewColBtn").classList.remove("active");
-      render();
-    });
-    document.getElementById("viewColBtn").addEventListener("click", () => {
-      state.mode = "collection";
-      document.getElementById("viewColBtn").classList.add("active");
-      document.getElementById("viewDraftBtn").classList.remove("active");
-      document.getElementById("viewChronoBtn").classList.remove("active");
+      document.getElementById("modeChronoBtn").classList.add("active");
+      document.getElementById("modeDraftBtn").classList.remove("active");
       render();
     });
 
-    document.getElementById("spinBtn").addEventListener("click", () => doSpin(false));
-    document.getElementById("rerollBtn").addEventListener("click", () => { if (state.rerolls > 0) { state.rerolls -= 1; doSpin(false); } });
-    document.getElementById("superToggleBtn").addEventListener("click", () => { state.superRoll = !state.superRoll; render(); });
-    document.getElementById("speedBtn").addEventListener("click", () => { state.speed2x = !state.speed2x; render(); });
-    document.getElementById("autoBtn").addEventListener("click", () => { state.autoSpin = !state.autoSpin; render(); });
-    document.getElementById("buyRerollsBtn").addEventListener("click", () => { if (state.gems >= 30) { state.gems -= 30; state.rerolls += 5; save(); render(); } });
-    document.getElementById("buySuperBtn").addEventListener("click", () => { if (state.gems >= 50) { state.gems -= 50; state.superCharges += 5; save(); render(); } });
-    document.getElementById("useWildBtn").addEventListener("click", () => {
-      if (state.wildcards <= 0) return;
-      const owned = Object.values(state.catalogCustom).filter(c => state.unlockedIds.has(c.id));
-      const card = pick(owned.length ? owned : ICON_CARDS);
-      state.wildcards -= 1;
-      state.pack = [card, ...rollPack(state.year, state.team, false).slice(0, 4)];
-      state.signedThisRoll = false;
-      save(); render();
-    });
-    document.getElementById("fillLineupBtn").addEventListener("click", () => {
-      for (let i = 0; i < 5; i++) {
-        if (computeTeamStats().filledCount >= 5) break;
-        state.pack = rollPack(state.year, state.team, state.superRoll);
-        state.pack.forEach(registerCard);
-        state.signedThisRoll = false;
-        signCard(0);
-      }
-      save(); render();
+    document.querySelectorAll(".side-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const t = tab.dataset.tab;
+        const drawer = document.getElementById("sideDrawer");
+        if (state.activeTab === t && drawer.classList.contains("show")) {
+          drawer.classList.remove("show");
+          return;
+        }
+        state.activeTab = t;
+        document.querySelectorAll(".side-tab").forEach(x => x.classList.toggle("active", x === tab));
+        drawer.classList.add("show");
+        renderSideDrawer();
+      });
     });
 
-    document.getElementById("upgCarBtn").addEventListener("click", () => upgradePart("car"));
-    document.getElementById("upgEngBtn").addEventListener("click", () => upgradePart("eng"));
-    document.getElementById("upgStaffBtn").addEventListener("click", () => upgradePart("staff"));
-    document.getElementById("raceChronoBtn").addEventListener("click", raceChronoSeason);
-    document.getElementById("prevYearBtn").addEventListener("click", () => { state.chronoYear = Math.max(1950, state.chronoYear - 1); save(); render(); });
-    document.getElementById("nextYearBtn").addEventListener("click", () => { state.chronoYear = Math.min(2026, state.chronoYear + 1); save(); render(); });
+    document.getElementById("resetSaveBtn").addEventListener("click", () => {
+      localStorage.removeItem(SAVE_KEY);
+      location.reload();
+    });
 
-    document.getElementById("closeLegendBtn").addEventListener("click", () => document.getElementById("legendOverlay").classList.remove("open"));
-    document.querySelectorAll("#colFilters .hud-btn").forEach(btn => btn.addEventListener("click", () => {
-      document.querySelectorAll("#colFilters .hud-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.colFilter = btn.dataset.f;
-      renderCollection();
-    }));
-    document.getElementById("resetSaveBtn").addEventListener("click", () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
-
-    load();
-    if (!state.pack.length) state.pack = rollPack(state.year, state.team, false);
+    if (!load()) {
+      generateDraft(1950);
+      save();
+    }
     render();
   </script>
 </body>
